@@ -543,6 +543,31 @@ button.btn {
 .ifta-remove { grid-area: remove; align-self: end; }
 .ifta-line .ifta-err { grid-area: err; }
 
+/* A state with date ranges: its select, then one label + miles + gallons pair for each range. */
+.ifta-split {
+  grid-template-areas:
+    "code code remove"
+    "periods periods periods"
+    "stale stale stale"
+    "err err err";
+}
+
+.ifta-split .ifta-field-code { align-self: end; }
+.ifta-periods { grid-area: periods; display: grid; gap: 0.75rem; }
+
+.ifta-period {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "label label"
+    "miles gallons";
+  gap: 0.3rem 0.6rem;
+}
+
+.ifta-period-label { grid-area: label; color: var(--ink); font-size: 0.95rem; font-weight: 600; }
+.ifta-stale { grid-area: stale; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.ifta-stale p { margin: 0; color: var(--bad); font-size: 0.9rem; font-weight: 600; }
+
 .ifta-field { display: block; }
 
 .ifta-field .lbl {
@@ -664,6 +689,22 @@ button.btn {
 
   .ifta-remove { align-self: stretch; }
 
+  .ifta-split {
+    grid-template-areas:
+      "code . . remove"
+      "periods periods periods periods"
+      "stale stale stale stale"
+      "err err err err";
+  }
+
+  /* the same four columns as the line and its header, so each range's boxes sit under Miles and Tax-paid gallons */
+  .ifta-period {
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
+    grid-template-areas: "label miles gallons .";
+    align-items: center;
+    gap: 0.6rem;
+  }
+
   .calc-actions { margin-top: 0.5rem; }
 
   .calc-totals-fields { grid-template-columns: 1fr 1fr; }
@@ -761,6 +802,13 @@ button.btn {
 }
 
 .calc-table tbody th { font-weight: 600; }
+
+.calc-sub {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
 
 .calc-table tfoot th,
 .calc-table tfoot td {

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://app.kit.com; form-action 'self' https://app.kit.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <meta name="color-scheme" content="light dark">
-<title>Free IFTA Calculator (3Q 2026 rates) | RigLedger</title>
-<meta name="description" content="Free IFTA fuel tax calculator with 3rd Quarter 2026 rates for all 58 jurisdictions. Enter miles and gallons by state to see fleet MPG, tax or credit per state, and the KY and VA surcharges.">
+<title>Free IFTA Calculator (4Q 2026 rates) | RigLedger</title>
+<meta name="description" content="Free IFTA fuel tax calculator with 4th Quarter 2026 rates for all 58 jurisdictions. Enter miles and gallons by state to see fleet MPG, tax or credit per state, and the KY and VA surcharges.">
 <link rel="canonical" href="https://rigledger.gsa-company.com/ifta-calculator">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Free IFTA Calculator (3Q 2026 rates)">
+<meta property="og:title" content="Free IFTA Calculator (4Q 2026 rates)">
 <meta property="og:description" content="Enter miles and gallons by state. See your fleet MPG, the tax or credit for every state, and the total for your return, Kentucky and Virginia surcharges included. No sign-up.">
 <meta property="og:url" content="https://rigledger.gsa-company.com/ifta-calculator">
 <!--
@@ -19,8 +19,9 @@
   shared in trucking communities that bar store links. The one offer lives on /ifta-thanks, after the opt-in.
   Quarterly refresh: re-run rigledger/marketing/site/export_ifta_rates.py (the calculator and the dates in the body
   update from ifta-rates.json), then update the quarter named in <title>, the meta and og descriptions, the JSON-LD,
-  the eyebrow, the rates note's not-final-yet sentence, the opt-in's rates bullet, and the due-date, surcharge and
-  rates FAQ answers. README.md has the list.
+  the eyebrow, the rates note's date-range sentence, and the due-date, surcharge, rates and "Why does Ohio have two
+  lines?" FAQ answers. README.md has the list. When ifta-calc.js changes, set the ?v= on its script tag to the first 8
+  hex of its sha256 (README, "Engine cache-buster").
 -->
 <script type="application/ld+json">
 {
@@ -30,7 +31,7 @@
       "@type": "WebApplication",
       "name": "RigLedger IFTA Calculator",
       "url": "https://rigledger.gsa-company.com/ifta-calculator",
-      "description": "Free IFTA fuel tax calculator. Enter miles and gallons by jurisdiction to get fleet MPG, taxable gallons, net tax or credit per jurisdiction, the Kentucky and Virginia surcharges, and the total for the return, using the IFTA, Inc. 3rd Quarter 2026 tax rate matrix.",
+      "description": "Free IFTA fuel tax calculator. Enter miles and gallons by jurisdiction to get fleet MPG, taxable gallons, net tax or credit per jurisdiction, the Kentucky and Virginia surcharges, and the total for the return, using the IFTA, Inc. 4th Quarter 2026 tax rate matrix.",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
@@ -64,7 +65,12 @@
         {
           "@type": "Question",
           "name": "Why do Kentucky and Virginia cost more?",
-          "acceptedAnswer": { "@type": "Answer", "text": "On the 3rd Quarter 2026 matrix they add a surcharge on top of the fuel tax: taxable gallons times the surcharge rate. Fuel you buy in those states earns no credit against it, so the surcharge is owed even if every gallon you burned there was bought there. Indiana's surcharge line is $0 on this quarter's matrix." }
+          "acceptedAnswer": { "@type": "Answer", "text": "On the 4th Quarter 2026 matrix they add a surcharge on top of the fuel tax: taxable gallons times the surcharge rate. Fuel you buy in those states earns no credit against it, so the surcharge is owed even if every gallon you burned there was bought there. Indiana's surcharge line is $0 on this quarter's matrix." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Ohio have two lines?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Ohio's diesel rate changed on Oct 4, from 0.4700 to 0.0001 (IFTA chart), so the return has one Ohio line for each rate. Enter Ohio's miles and gallons for each date range and each is priced at its own rate." }
         },
         {
           "@type": "Question",
@@ -79,7 +85,7 @@
         {
           "@type": "Question",
           "name": "When is IFTA due?",
-          "acceptedAnswer": { "@type": "Answer", "text": "On the last day of the month after each quarter ends: 1st quarter (January to March) by April 30, 2nd (April to June) by July 31, 3rd (July to September) by October 31, and 4th (October to December) by January 31. If that day is a Saturday, Sunday, or legal holiday, the next business day is the due date (R960.100). That's why the 3rd quarter 2026 return is due Monday, November 2, 2026 (October 31 is a Saturday) and the 4th quarter 2026 return is due Monday, February 1, 2027 (January 31 is a Sunday). A quarter with no miles still needs a return while your license is active (R930.100)." }
+          "acceptedAnswer": { "@type": "Answer", "text": "On the last day of the month after each quarter ends: 1st quarter (January to March) by April 30, 2nd (April to June) by July 31, 3rd (July to September) by October 31, and 4th (October to December) by January 31. If that day is a Saturday, Sunday, or legal holiday, the next business day is the due date (R960.100). That's why the 4th quarter 2026 return is due Monday, February 1, 2027 (January 31 is a Sunday). A quarter with no miles still needs a return while your license is active (R930.100)." }
         },
         {
           "@type": "Question",
@@ -89,7 +95,7 @@
         {
           "@type": "Question",
           "name": "Which rates does this calculator use?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The 3rd Quarter 2026 diesel rates (the Special Diesel column) and surcharges for all 58 IFTA jurisdictions, from the IFTA, Inc. tax rate matrix. Rates change every quarter. The 4th Quarter 2026 rates aren't final yet; this page moves to them when IFTA finalizes them (expected early December). Until then, treat a 4th quarter result as an estimate." }
+          "acceptedAnswer": { "@type": "Answer", "text": "The 4th Quarter 2026 diesel rates (the Special Diesel column) and surcharges for all 58 IFTA jurisdictions, from the IFTA, Inc. tax rate matrix. Rates change every quarter. This quarter Georgia, Newfoundland, North Carolina and Ohio also have date ranges, from the matrix and the Georgia and North Carolina suspension notices, so you enter their miles and gallons for each range." }
         },
         {
           "@type": "Question",
@@ -116,18 +122,18 @@
 
 <main id="main" class="page calc-page">
   <div class="wrap">
-    <p class="kicker">Free IFTA calculator, 3rd Quarter 2026 rates</p>
+    <p class="kicker">Free IFTA calculator, 4th Quarter 2026 rates</p>
     <h1>Don't hand any state a dollar more IFTA than you owe.</h1>
     <p class="lede">Type in the miles you ran and the gallons you bought in each state. You'll see your fleet MPG, the tax or credit for every state, and the total for your return, Kentucky and Virginia surcharges included. Free, and there's nothing to sign up for.</p>
 
-    <p class="rates-note"><strong>Rates loaded: <span data-rates="quarter_label">3rd Quarter 2026</span></strong> (<span data-rates="period">July 1 to September 30, 2026</span>), for the return due <span data-rates="return_due">Monday, November 2, 2026</span>, from the IFTA, Inc. tax rate matrix. The 4th Quarter 2026 rates aren't final yet (IFTA expects them in early December), so for a 4th quarter return treat these numbers as an estimate until they're loaded here.</p>
+    <p class="rates-note"><strong>Rates loaded: <span data-rates="quarter_label">4th Quarter 2026</span></strong> (<span data-rates="period">October 1 to December 31, 2026</span>), for the return due <span data-rates="return_due">Monday, February 1, 2027</span>, from the IFTA, Inc. tax rate matrix. Georgia, Newfoundland, North Carolina and Ohio have rates that change, or a tax that is suspended, partway through the quarter, so you enter their miles and gallons for each date range.</p>
 
     <h2 id="calc-heading">Your quarter</h2>
     <p id="ifta-loading" class="muted" role="status">Loading the rate table...</p>
     <noscript><p class="rates-note">The calculator needs JavaScript turned on. If you'd rather work it by hand, the questions below walk through the same math.</p></noscript>
 
     <form id="ifta-form" class="calc" aria-labelledby="calc-heading" novalidate hidden>
-      <p class="calc-help small muted">Miles and US gallons in, US dollars out. Diesel rates only. Put only tax-paid gallons on a state's line (fuel with that state's tax in the price). Fuel bought without the tax goes in the totals box below.</p>
+      <p class="calc-help small muted">Miles and US gallons in, US dollars out. Diesel rates only. Put only tax-paid gallons on a state's line (fuel with that state's tax in the price). Fuel bought without the tax goes in the totals box below. Where a state's rate changed partway through the quarter, it shows a pair of boxes for each date range.</p>
       <div class="ifta-head" aria-hidden="true">
         <span>State or province</span><span>Miles</span><span>Tax-paid gallons bought</span><span></span>
       </div>
@@ -168,7 +174,7 @@
         </dl>
 
         <table class="calc-table" role="table">
-          <caption>By state. Taxable gallons = miles there divided by fleet MPG, to the whole gallon. Net gallons = taxable gallons minus tax-paid gallons bought there. A minus sign is a credit.</caption>
+          <caption>By state, and by date range where a rate changed. Taxable gallons = miles there divided by fleet MPG, to the whole gallon. Net gallons = taxable gallons minus tax-paid gallons bought there. A minus sign is a credit.</caption>
           <thead>
             <tr role="row">
               <th scope="col" role="columnheader">State</th>
@@ -201,7 +207,7 @@
       <p>IFTA has a way of showing up two days before it's due, right when you're out on a run. Leave your email and you'll get:</p>
       <ul>
         <li><strong>A reminder about 10 days before each quarterly deadline,</strong> the last day of January, April, July and October (or the next business day when that falls on a weekend). Time to pull your miles and receipts together without a late night at the kitchen table.</li>
-        <li><strong>The new rates each quarter when IFTA finalizes them,</strong> so you're not figuring this quarter on last quarter's numbers. The 4th Quarter 2026 rates are expected in early December.</li>
+        <li><strong>The new rates each quarter when IFTA finalizes them,</strong> so you're not figuring this quarter on last quarter's numbers.</li>
         <li><strong>A one-page quarter-end filing checklist</strong> to download as soon as you confirm your email, so nothing's missing when you sit down to file.</li>
       </ul>
       <!--
@@ -243,7 +249,10 @@
       <p>Fleet MPG is your total miles in every jurisdiction divided by the total gallons you put in the truck's fuel tanks, for the whole quarter. Every mile counts, deadhead and personal miles included. The calculator treats the miles on each state's line as taxable there. If you also ran miles outside IFTA (Alaska, Washington, D.C., the Canadian territories, or Mexico), or a state exempts some of your miles, leave those off the state lines, open "My totals are bigger than these lines" and type your real totals, because fleet MPG uses all of them. Fuel for a separate reefer tank isn't fuel that moves the truck, so leave it out.</p>
 
       <h3>Why do Kentucky and Virginia cost more?</h3>
-      <p>On the 3rd Quarter 2026 matrix they add a surcharge on top of the fuel tax: taxable gallons times the surcharge rate. Fuel you buy in those states earns no credit against it, so the surcharge is owed even if every gallon you burned there was bought there. Indiana's surcharge line is $0 on this quarter's matrix.</p>
+      <p>On the 4th Quarter 2026 matrix they add a surcharge on top of the fuel tax: taxable gallons times the surcharge rate. Fuel you buy in those states earns no credit against it, so the surcharge is owed even if every gallon you burned there was bought there. Indiana's surcharge line is $0 on this quarter's matrix.</p>
+
+      <h3>Why does Ohio have two lines?</h3>
+      <p>Ohio's diesel rate changed on Oct 4, from 0.4700 to 0.0001 (IFTA chart), so the return has one Ohio line for each rate. Enter Ohio's miles and gallons for each date range and each is priced at its own rate.</p>
 
       <h3>Why does Oregon show $0?</h3>
       <p>Oregon has no IFTA fuel tax rate on diesel. It collects a weight-mile tax separately through ODOT. Enter your Oregon miles and gallons anyway, because they count toward fleet MPG.</p>
@@ -252,13 +261,13 @@
       <p>It's a credit. You bought more fuel in that state than you burned there, so you already paid it more tax at the pump than your miles there owe. Credits offset what you owe other states on the same return.</p>
 
       <h3>When is IFTA due?</h3>
-      <p>On the last day of the month after each quarter ends: 1st quarter (January to March) by April 30, 2nd (April to June) by July 31, 3rd (July to September) by October 31, and 4th (October to December) by January 31. If that day is a Saturday, Sunday, or legal holiday, the next business day is the due date (R960.100). That's why the 3rd quarter 2026 return is due Monday, November 2, 2026 (October 31 is a Saturday) and the 4th quarter 2026 return is due Monday, February 1, 2027 (January 31 is a Sunday). A quarter with no miles still needs a return while your license is active (R930.100).</p>
+      <p>On the last day of the month after each quarter ends: 1st quarter (January to March) by April 30, 2nd (April to June) by July 31, 3rd (July to September) by October 31, and 4th (October to December) by January 31. If that day is a Saturday, Sunday, or legal holiday, the next business day is the due date (R960.100). That's why the 4th quarter 2026 return is due Monday, February 1, 2027 (January 31 is a Sunday). A quarter with no miles still needs a return while your license is active (R930.100).</p>
 
       <h3>What should I keep in case of an audit?</h3>
       <p>Keep everything for four years from the due date or the date you filed, whichever is later (IFTA Procedures Manual, P510). For each trip: start and end dates, origin and destination, route, beginning and ending odometer readings, total miles, miles in each jurisdiction, and the unit number (P540.100). For each fuel purchase: a receipt showing the date, the seller's name and address, gallons, fuel type, price, the unit it went into, and the buyer's name (P550.300). An altered, erased, or unreadable receipt earns no credit unless you can show it's valid (P550.200), and thermal paper fades, so photograph receipts the day you get them. If an ELD or GPS keeps your miles, check that it exports the position records as a spreadsheet or CSV; a PDF report doesn't count (P540.200).</p>
 
       <h3>Which rates does this calculator use?</h3>
-      <p>The 3rd Quarter 2026 diesel rates (the Special Diesel column) and surcharges for all 58 IFTA jurisdictions, from the IFTA, Inc. tax rate matrix. Rates change every quarter. The 4th Quarter 2026 rates aren't final yet; this page moves to them when IFTA finalizes them (expected early December). Until then, treat a 4th quarter result as an estimate.</p>
+      <p>The 4th Quarter 2026 diesel rates (the Special Diesel column) and surcharges for all 58 IFTA jurisdictions, from the IFTA, Inc. tax rate matrix. Rates change every quarter. This quarter Georgia, Newfoundland, North Carolina and Ohio also have date ranges, from the matrix and the Georgia and North Carolina suspension notices, so you enter their miles and gallons for each range.</p>
 
       <h3>Is this the number I file?</h3>
       <p>It's the same fleet-MPG math the return uses, run on the numbers you type, so it's only as good as your miles and receipts. It's worked the way the IFTA return form does: whole miles and gallons, fleet MPG to two decimals, tax to the cent. Your base state's online filing may differ by a few cents, occasionally a dollar or two, and its return or portal does the official calculation. Use this to check your numbers and know where you stand before you file.</p>
@@ -271,13 +280,13 @@
 <footer class="site-foot">
   <div class="wrap">
     <p class="legal">Planning and record-keeping tool. Not tax, legal, or engineering advice.</p>
-    <p>Rates: IFTA, Inc. tax matrix, <span data-rates="quarter_label">3rd Quarter 2026</span>, retrieved <span data-rates="retrieved">September 4, 2026</span>.</p>
+    <p>Rates: IFTA, Inc. tax matrix, <span data-rates="quarter_label">4th Quarter 2026</span>, retrieved <span data-rates="retrieved">December 11, 2026</span>.</p>
     <p>Google Sheets and Microsoft Excel are trademarks of their owners; RigLedger is not affiliated with Google or Microsoft.</p>
     <nav aria-label="Legal">
       <a href="/privacy">Privacy</a>
     </nav>
   </div>
 </footer>
-<script src="/ifta-calc.js"></script>
+<script src="/ifta-calc.js?v=37863984"></script>
 </body>
 </html>

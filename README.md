@@ -10,7 +10,7 @@ Kit form embeds and `ifta-calc.js` on the IFTA calculator page.
 | File | URL | Purpose |
 |---|---|---|
 | `index.html` | `/` | What RigLedger is, the three products with store links, the free Cost Per Mile Lite signup, About. |
-| `ifta-calculator.html` | `/ifta-calculator` | Free, ungated IFTA calculator (miles and gallons by jurisdiction in; fleet MPG, per-state tax/credit, KY/VA surcharges, total out), the IFTA reminder opt-in, and an IFTA FAQ. **No store links, prices, or buy buttons** (same guard as `/free`, so it can be shared where store links are barred). Saves the visitor's lines in their own browser (localStorage). |
+| `ifta-calculator.html` | `/ifta-calculator` | Free, ungated IFTA calculator (miles and gallons by jurisdiction in, by date range where a rate changed mid-quarter; fleet MPG, per-state tax/credit, KY/VA surcharges, total out), the IFTA reminder opt-in, and an IFTA FAQ. **No store links, prices, or buy buttons** (same guard as `/free`, so it can be shared where store links are barred). Saves the visitor's lines in their own browser (localStorage). |
 | `ifta-thanks.html` | `/ifta-thanks` | Where the IFTA reminder opt-in lands: confirm-your-email step (the confirmation email delivers the checklist), then one offer (listing b on Etsy, UTM-tagged, no price). Marked `noindex` and left out of the sitemap, like `/bonus`. |
 | `bonus.html` | `/bonus` | Bonus pack claim page linked from the last page of every delivery PDF. **No store links, prices, or buy buttons on this page** (Etsy policy: buyers reach it from a purchased file, so it must not read as a way around Etsy fees). Marked `noindex`. |
 | `privacy.html` | `/privacy` | Plain privacy notice. |
@@ -137,16 +137,32 @@ python marketing/site/export_ifta_rates.py       # writes ../rigledger-site/ifta
 python harness/ifta_calc_parity.py               # JS vs Python ifta(): must be 100 %
 ```
 
+A state whose diesel rate changes, or whose tax is suspended, inside the quarter carries `periods` (dated rates running
+back to back across the quarter, `taxable:false` for a suspension). They come from the rigledger model's rates plus its
+hand-kept notices file, which `ifta_rates.py diff` checks against IFTA's XML chart: add or remove a period there, not
+in the JSON. The calculator shows one pair of boxes for each period of a state that has them, and the results table
+has one line for each distinct rate. A quarter with no periods looks and prices exactly as before.
+
+**Engine cache-buster.** `ifta-calculator.html` loads `/ifta-calc.js?v=<first 8 hex of its sha256>`, so a browser that
+cached an old engine never runs it against a new rates file. After any change to `ifta-calc.js`, set `?v=` to
+`python -c "import hashlib;print(hashlib.sha256(open('ifta-calc.js','rb').read().replace(b'\r\n',b'\n')).hexdigest()[:8])"`.
+The page test (`script_tag_version_matches_engine`) fails while they differ.
+
+**Saved state.** The calculator remembers lines under `rigledger-ifta-calc-v2` (v1 is read once and converted, with no
+date ranges). A date range the current file no longer has is dropped when the page loads. Figures saved on a state that
+now has ranges are shown ("Saved before the rate split: ...") with a Clear button, and are never priced.
+
 `return_due` in the JSON is the last day of the month after the quarter, moved off a Saturday or Sunday (R960.100;
 weekends only, see the SHORTCUT note in the exporter).
 
 The calculator, the rates box (quarter, period, due date with its weekday), and the footer's rates line read the
 quarter from the JSON. Text that still names a quarter by hand in `ifta-calculator.html`: `<title>`, the meta and og
 descriptions, the JSON-LD (WebApplication description, the surcharge, due-date and rates answers), the eyebrow
-(`.kicker`), the rates box's "4th Quarter 2026 rates aren't final yet" sentence, the opt-in's "expected in early
-December" bullet, and the "Why do Kentucky and Virginia cost more?", "When is IFTA due?" (worked dates) and "Which
-rates" FAQ answers. Keep the visible FAQ and the JSON-LD answers word for word the same (the page test checks it).
-Search for `3rd Quarter 2026`, `3Q 2026`, `4th Quarter 2026` and `2026`. If the surcharge states change, rewrite that FAQ
+(`.kicker`), the rates box's sentence naming the states with date ranges, the "Why do Kentucky and Virginia cost more?",
+"Why does Ohio have two lines?", "When is IFTA due?" (worked dates) and "Which rates" FAQ answers, and the fallback text
+inside the `data-rates` spans. Drop or rewrite the Ohio FAQ and the date-range sentences when a quarter has no periods.
+Keep the visible FAQ and the JSON-LD answers word for word the same (the page test checks it).
+Search for `4th Quarter 2026`, `4Q 2026`, `Ohio` and `2026`. If the surcharge states change, rewrite that FAQ
 answer. The checklist PDF names the 3rd and 4th quarter 2026 due dates too: refresh it each January.
 
 ## Gumroad URL
@@ -183,8 +199,10 @@ the server too.
 - `bonus.html`, `free.html`, and `ifta-calculator.html` still have no store links, prices, or buy buttons.
 - `ifta-thanks.html` names no price.
 - `python harness/ifta_calc_parity.py` (rigledger repo) passes 100 % after any change to `ifta-calc.js` or the rates.
-- `node --test harness/ifta_calc_page.test.js` (rigledger repo) passes: input parsing, headline and error text, Kit
-  reply handling, the due date, and FAQ = JSON-LD.
+- `node --test harness/ifta_calc_page.test.js` (rigledger repo; run it by file, the `harness/` directory form fails on Node 25)
+  passes: input parsing, headline and error text, date ranges, the page itself in jsdom (found from `RIGLEDGER_JSDOM`,
+  `node_modules`, or `../rigledger-app/node_modules`), Kit reply handling, the due date, FAQ = JSON-LD, and the `?v=`
+  on the script tag.
 - Both IFTA pages carry a Content-Security-Policy meta tag (self, plus `app.kit.com` for the opt-in post). Load
   `/ifta-calculator` and `/ifta-thanks` through the local server and check the browser console shows no CSP errors.
 - Footer on every page carries the not-advice line, the AI-assisted line, the trademark line, and
