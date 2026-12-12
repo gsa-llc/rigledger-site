@@ -70,7 +70,7 @@
         {
           "@type": "Question",
           "name": "Why does Ohio have two lines?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Ohio's diesel rate changed on Oct 4, from 0.4700 to 0.0001 (IFTA chart), so the return has one Ohio line for each rate. Enter Ohio's miles and gallons for each date range and each is priced at its own rate." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Ohio's diesel rate changed on Oct 4, from $0.4700 per gallon to $0.0001 per gallon (IFTA chart), so the return has one Ohio line for each rate. Enter Ohio's miles and gallons for each date range and each is priced at its own rate." }
         },
         {
           "@type": "Question",
@@ -133,7 +133,7 @@
     <noscript><p class="rates-note">The calculator needs JavaScript turned on. If you'd rather work it by hand, the questions below walk through the same math.</p></noscript>
 
     <form id="ifta-form" class="calc" aria-labelledby="calc-heading" novalidate hidden>
-      <p class="calc-help small muted">Miles and US gallons in, US dollars out. Diesel rates only. Put only tax-paid gallons on a state's line (fuel with that state's tax in the price). Fuel bought without the tax goes in the totals box below. Where a state's rate changed partway through the quarter, it shows a pair of boxes for each date range.</p>
+      <p class="calc-help small muted">Miles and US gallons in, US dollars out. Diesel rates only. Put only tax-paid gallons on a state's line (fuel with that state's tax in the price), except for tax-suspended dates, where you enter all gallons bought there. Fuel bought without the tax goes in the totals box below. Where a state's rate changed partway through the quarter, it shows a pair of boxes for each date range.</p>
       <div class="ifta-head" aria-hidden="true">
         <span>State or province</span><span>Miles</span><span>Tax-paid gallons bought</span><span></span>
       </div>
@@ -252,7 +252,7 @@
       <p>On the 4th Quarter 2026 matrix they add a surcharge on top of the fuel tax: taxable gallons times the surcharge rate. Fuel you buy in those states earns no credit against it, so the surcharge is owed even if every gallon you burned there was bought there. Indiana's surcharge line is $0 on this quarter's matrix.</p>
 
       <h3>Why does Ohio have two lines?</h3>
-      <p>Ohio's diesel rate changed on Oct 4, from 0.4700 to 0.0001 (IFTA chart), so the return has one Ohio line for each rate. Enter Ohio's miles and gallons for each date range and each is priced at its own rate.</p>
+      <p>Ohio's diesel rate changed on Oct 4, from $0.4700 per gallon to $0.0001 per gallon (IFTA chart), so the return has one Ohio line for each rate. Enter Ohio's miles and gallons for each date range and each is priced at its own rate.</p>
 
       <h3>Why does Oregon show $0?</h3>
       <p>Oregon has no IFTA fuel tax rate on diesel. It collects a weight-mile tax separately through ODOT. Enter your Oregon miles and gallons anyway, because they count toward fleet MPG.</p>
@@ -287,6 +287,6 @@
     </nav>
   </div>
 </footer>
-<script src="/ifta-calc.js?v=37863984"></script>
+<script src="/ifta-calc.js?v=dfc5e31a"></script>
 </body>
 </html>

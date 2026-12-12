@@ -435,9 +435,12 @@
     var p = RigLedgerIfta.parseAmount(v), n = p.error ? String(v).trim() : whole.format(p.value);
     return n + " " + unit + (n === "1" ? "" : "s");
   }
-  function amountField(id, line, field, source, from) {
+  // `off`: a tax-suspended range. Its gallons are all the fuel bought there (no tax in the price, so no credit), and
+  // they still count toward fleet MPG, so the field must not read "tax-paid".
+  function amountField(id, line, field, source, from, off) {
     var label = el("label", { "class": "ifta-field ifta-field-" + field });
-    label.appendChild(el("span", { "class": "lbl" }, field === "miles" ? "Miles" : "Tax-paid gallons bought"));
+    label.appendChild(el("span", { "class": "lbl" }, field === "miles" ? (off ? "Miles (tax suspended)" : "Miles")
+      : (off ? "Gallons bought (tax-free)" : "Tax-paid gallons bought")));
     var attrs = { id: id + "-" + field, "data-field": field, "aria-describedby": "ifta-line-" + line + "-err",
       type: "text", inputmode: "decimal", autocomplete: "off" };
     if (from) attrs["data-period"] = from;
@@ -466,8 +469,9 @@
           var pair = el("div", { "class": "ifta-period", role: "group", "aria-labelledby": id + "-p" + k + "-label" });
           pair.appendChild(el("span", { "class": "ifta-period-label", id: id + "-p" + k + "-label" }, periodText(line.code, from, true)));
           var source = line.periods[from] || { miles: "", gallons: "" };
-          pair.appendChild(amountField(id + "-p" + k, n, "miles", source, from));
-          pair.appendChild(amountField(id + "-p" + k, n, "gallons", source, from));
+          var off = byCode[line.code].periods[k].taxable === false;
+          pair.appendChild(amountField(id + "-p" + k, n, "miles", source, from, off));
+          pair.appendChild(amountField(id + "-p" + k, n, "gallons", source, from, off));
           box.appendChild(pair);
         });
         row.appendChild(box);
@@ -481,7 +485,7 @@
         var figures = count(line.miles, "mile") + ", " + count(line.gallons, "gallon");
         note.appendChild(el("p", {}, fromStorage.has(line) ? "Saved before the rate split: " + figures + ". Re-enter them by date range."
           : figures + " aren't on a date range. Re-enter them by date range."));
-        note.appendChild(el("button", { type: "button", "class": "btn-text", "data-remove": i, "aria-label": "Clear the old figures on line " + n }, "Clear"));
+        note.appendChild(el("button", { type: "button", "class": "btn-text", "data-clear-old": i, "aria-label": "Clear the old figures on line " + n }, "Clear"));
         row.appendChild(note);
       }
       row.appendChild(el("p", { "class": "ifta-err", id: id + "-err", hidden: "" }));
@@ -605,8 +609,9 @@
     if (row && field === "code") {
       var i = +row.getAttribute("data-index"), line = state.lines[i];
       if (line.code === t.value) return;
-      line.code = t.value;
-      line = state.lines[i] = lineOf(line); // keeps only the date ranges the new state has: none for a state with one rate
+      // Figures belong to the state they were typed for: a pair is never carried to another one (two states can share
+      // a date, so a range's figures would land in the wrong box). The first pick keeps what was typed before it.
+      state.lines[i] = { code: t.value, miles: line.code ? "" : line.miles, gallons: line.code ? "" : line.gallons, periods: {} };
       renderLines(i); // the boxes depend on the state
     } else if (row && field) {
       var own = state.lines[+row.getAttribute("data-index")], from = t.getAttribute("data-period");
@@ -623,7 +628,11 @@
   form.addEventListener("click", function (e) {
     var t = e.target.closest("button");
     if (!t) return;
-    if (t.hasAttribute("data-remove")) {
+    if (t.hasAttribute("data-clear-old")) { // only the old plain pair; the state and any ranges typed stay
+      var kept = state.lines[+t.getAttribute("data-clear-old")];
+      kept.miles = kept.gallons = "";
+      renderLines(+t.getAttribute("data-clear-old"));
+    } else if (t.hasAttribute("data-remove")) {
       var i = +t.getAttribute("data-remove");
       if (state.lines.length > 1) state.lines.splice(i, 1);
       else state.lines[0] = blankLine();
