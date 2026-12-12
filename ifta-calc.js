@@ -72,39 +72,124 @@
     return 0;
   }
 
-  /* rates:  the ifta-rates.json object (or its rows array): [{code, name, diesel, surcharge}]
-     rows:   [{code, miles, gallons}], one per line the driver typed; amounts are numbers or typed text, blank is 0
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  /* ISO [from, to] windows as the return and the error text name them: "Oct 1-3", "Oct 4-Dec 31", "Dec 31", joined
+     with ", ". Twin of date_label() in the Python model. */
+  function dateLabel(windows) {
+    function md(iso) { return MONTHS[+iso.slice(5, 7) - 1] + " " + (+iso.slice(8, 10)); }
+    return windows.map(function (w) {
+      var a = w[0], b = w[1];
+      return a === b ? md(a) : a.slice(0, 7) === b.slice(0, 7) ? md(a) + "-" + (+b.slice(8, 10)) : md(a) + "-" + md(b);
+    }).join(", ");
+  }
+
+  /* One entry per rates row, in rates order: {code, name, froms, to, susp, suspended, second, lines}. A code with no
+     periods has one flat line. A code with periods gets one line per distinct taxable (diesel, surcharge), in date
+     order: its first line is keyed by the code, later ones CODE@from of their first taxable period. Suspended periods
+     are never a line (their slots are `susp`, their window text goes on the first line). A code with no taxable
+     period still has one empty line, carrying its flat rate. A line's `slots` are the "CODE@from" keys whose whole
+     miles and gallons add up to it. Twin of _layout() in the Python model. */
+  function layoutOf(list) {
+    return list.map(function (r) {
+      var ps = r.periods, info = { code: r.code, name: r.name, froms: [], to: {}, susp: [], suspended: "", second: null };
+      if (!ps || !ps.length) {
+        info.lines = [{ key: r.code, code: r.code, name: r.name, label: "", suspended: "", diesel: r.diesel,
+          surcharge: r.surcharge, periods: [], slots: [r.code] }];
+        return info;
+      }
+      var groups = [], susp = [];
+      ps.forEach(function (p) {
+        info.froms.push(p.from);
+        info.to[p.from] = p.to;
+        if (p.taxable === false) { susp.push([p.from, p.to]); info.susp.push(r.code + "@" + p.from); return; }
+        var g = groups.filter(function (x) { return x.diesel === p.diesel && x.surcharge === p.surcharge; })[0];
+        if (!g) groups.push(g = { diesel: p.diesel, surcharge: p.surcharge, wins: [] });
+        g.wins.push([p.from, p.to]);
+      });
+      info.lines = groups.map(function (g, i) {
+        return { key: i ? r.code + "@" + g.wins[0][0] : r.code, code: r.code, name: r.name, label: dateLabel(g.wins),
+          suspended: "", diesel: g.diesel, surcharge: g.surcharge,
+          periods: g.wins.map(function (w) { return w[0]; }),
+          slots: g.wins.map(function (w) { return r.code + "@" + w[0]; }) };
+      });
+      if (!info.lines.length) {
+        info.lines.push({ key: r.code, code: r.code, name: r.name, label: "", suspended: "", diesel: ps[0].diesel,
+          surcharge: ps[0].surcharge, periods: [], slots: [] });
+      }
+      info.suspended = info.lines[0].suspended = dateLabel(susp);
+      info.second = ps.length > 1 ? ps[1].from : null;
+      return info;
+    });
+  }
+
+  /* The lines of the return, in rates order and then date order:
+     [{key, code, name, label, suspended, diesel, surcharge, periods: [from...]}]. `periods` are the from-dates of the
+     line's taxable periods; `suspended` is the code's suspended window text, on its first line only. Twin of
+     return_lines() in the Python model. */
+  function returnLines(rates) {
+    var out = [];
+    layoutOf(Array.isArray(rates) ? rates : rates.rows).forEach(function (info) {
+      info.lines.forEach(function (l) {
+        out.push({ key: l.key, code: l.code, name: l.name, label: l.label, suspended: l.suspended, diesel: l.diesel,
+          surcharge: l.surcharge, periods: l.periods.slice() });
+      });
+    });
+    return out;
+  }
+
+  function noPeriodMessage(info) {
+    return info.name + (info.suspended ? "'s fuel tax was suspended " + info.suspended + "."
+      : "'s rate changed " + dateLabel([[info.second, info.second]]) + ".") + " Enter its miles and gallons for each date range.";
+  }
+
+  /* rates:  the ifta-rates.json object (or its rows array): [{code, name, diesel, surcharge, periods?}]
+     rows:   [{code, period?, miles, gallons}], one per line the driver typed; amounts are numbers or typed text, blank
+             is 0. `period` is the `from` date of one of the code's rate periods: required, with a non-zero amount,
+             for a code that has periods (a blank one is ignored), refused for a code that has none.
      totals: optional {miles, gallons}; a blank field means "add up the rows" (an override covers non-IFTA miles,
              exempt miles and fuel bought without the tax)
-     Returns {ok, errors, warnings, rows, totalMiles, totalGallons, fleetMpg, taxTotal, surchargeTotal, netTotal,
-     jurisdictions}. Each row's tax and surcharge are whole cents and every total is the sum of its rows' cents, so the
-     shown lines always add up to the shown totals. Negative totals are credits. Rows with no jurisdiction and no amounts are skipped, and a
-     jurisdiction with no miles or gallons isn't counted. A state typed on two lines is added together before rounding,
-     as the return has one line for each: its first line carries the sum, the later ones are null, and a warning says so. */
+     Returns {ok, errors, warnings, lines, totalMiles, totalGallons, fleetMpg, taxTotal, surchargeTotal, netTotal,
+     jurisdictions}. `lines` are the return's lines that have miles, gallons or non-taxable amounts, in order of each
+     code's first row and then by date: {key, code, name, label, suspended, miles, gallons, nontaxableMiles,
+     nontaxableGallons, rate, surchargeRate, taxable, netGallons, tax, surcharge, total}. Miles and gallons are made
+     whole per (code, period) and a line is the sum of its whole periods. Miles and gallons of a suspended period
+     count in the fleet totals and MPG, and are reported on the code's first line as nontaxableMiles/Gallons; they
+     are never priced. Each line's tax and surcharge are whole cents and every total is the sum of its lines' cents,
+     so the shown lines always add up to the shown totals. Negative totals are credits. Rows with no jurisdiction and
+     no amounts are skipped, and a jurisdiction with no miles or gallons isn't counted. A state (and period) typed on
+     two lines is added together before rounding, as the return has one line for each, and a warning says so. */
   function computeIfta(rates, rows, totals) {
     var list = Array.isArray(rates) ? rates : rates.rows;
     var byCode = {};
-    list.forEach(function (r) { byCode[r.code] = r; });
+    layoutOf(list).forEach(function (info) { byCode[info.code] = info; });
     totals = totals || {};
 
-    var errors = [], warnings = [], clean = [], first = {}, twice = [];
+    var errors = [], warnings = [], slots = {}, slotOrder = [], codeOrder = [], twice = [];
     var typedMiles = 0, typedGallons = 0; // as typed, to check a typed total against
     rows.forEach(function (row, i) {
       var miles = checkAmount(row.miles, i, "miles", errors);
       var gallons = checkAmount(row.gallons, i, "gallons", errors);
+      var info = byCode[row.code], slot = null, from = blank(row.period) ? "" : String(row.period).trim();
       if (blank(row.code)) {
         if (miles || gallons) errors.push({ row: i, field: "code", message: "Pick a state or province." });
-        clean.push(null);
-      } else if (!byCode[row.code]) {
+      } else if (!info) {
         errors.push({ row: i, field: "code", message: "Unknown jurisdiction " + row.code + "." });
-        clean.push(null);
-      } else if (first[row.code]) { // the same state again: add it to its first line, rounded once below
-        first[row.code].miles += miles;
-        first[row.code].gallons += gallons;
-        if (twice.indexOf(row.code) < 0) twice.push(row.code);
-        clean.push(null);
-      } else {
-        clean.push(first[row.code] = { code: row.code, miles: miles, gallons: gallons });
+      } else if (from) {
+        if (info.froms.indexOf(from) < 0) {
+          errors.push({ row: i, field: "period", message: "Unknown date range " + from + " for " + info.name + "." });
+        } else slot = row.code + "@" + from;
+      } else if (info.froms.length) { // no date range for a code that has them: an error only if it holds an amount
+        if (miles || gallons) errors.push({ row: i, field: "period", message: noPeriodMessage(info) });
+      } else slot = row.code;
+      if (slot) {
+        if (!slots[slot]) {
+          slots[slot] = { code: row.code, miles: 0, gallons: 0 };
+          slotOrder.push(slot);
+          if (codeOrder.indexOf(row.code) < 0) codeOrder.push(row.code);
+        } else if (twice.indexOf(slot) < 0) twice.push(slot); // the same state again: added to its first line, rounded once below
+        slots[slot].miles += miles;
+        slots[slot].gallons += gallons;
       }
       typedMiles += miles;
       typedGallons += gallons;
@@ -115,9 +200,9 @@
     if (errors.length) return { ok: false, errors: errors, warnings: warnings };
 
     var sumMiles = 0, sumGallons = 0, codes = {};
-    clean.forEach(function (r) {
-      if (!r) return;
-      r.miles = units(r.miles); // whole miles and gallons
+    slotOrder.forEach(function (k) {
+      var r = slots[k];
+      r.miles = units(r.miles); // whole miles and gallons, per (code, period)
       r.gallons = units(r.gallons);
       sumMiles += r.miles;
       sumGallons += r.gallons;
@@ -127,8 +212,10 @@
     var tg = overrideGallons ? units(tgOver) : sumGallons;
     var mpg = tg > 0 ? units(tm / tg, 2) / 100 : 0; // rounded once to two decimals (TX 56-102 item E)
 
-    twice.forEach(function (code) {
-      warnings.push(byCode[code].name + " is on more than one line, so its miles and gallons are added together. " +
+    twice.forEach(function (k) {
+      var at = k.indexOf("@"), info = byCode[slots[k].code], from = k.slice(at + 1);
+      var where = at < 0 ? "" : " (" + dateLabel([[from, info.to[from]]]) + ")";
+      warnings.push(info.name + where + " is on more than one line, so its miles and gallons are added together. " +
         "The return has one line for each.");
     });
     // Typed figures against typed figures (read at 15 digits, so 0.1 + 0.2 equals a typed 0.3): rounding can't hide a
@@ -140,26 +227,32 @@
 
     // Whole taxable gallons (TX 56-102 column K); tax and surcharge round to the cent on each line; the totals add
     // the rounded lines, in whole cents.
-    var taxCents = 0, surchargeCents = 0;
-    var out = clean.map(function (r) {
-      if (!r) return null;
-      var rate = byCode[r.code];
-      var taxable = mpg > 0 ? units(r.miles / mpg) : 0;
-      var netGallons = taxable - r.gallons;
-      var tax = toCents(netGallons * rate.diesel);
-      var surcharge = toCents(taxable * rate.surcharge); // on gallons burned in the state; buying there earns no credit
-      taxCents += tax;
-      surchargeCents += surcharge;
-      return {
-        code: r.code, name: rate.name, miles: r.miles, gallons: r.gallons,
-        rate: rate.diesel, surchargeRate: rate.surcharge,
-        taxable: taxable, netGallons: netGallons, tax: tax / 100, surcharge: surcharge / 100,
-        total: (tax + surcharge) / 100
-      };
+    var taxCents = 0, surchargeCents = 0, out = [];
+    function sum(keys, field) { return keys.reduce(function (n, k) { return n + (slots[k] ? slots[k][field] : 0); }, 0); }
+    codeOrder.forEach(function (code) {
+      var info = byCode[code];
+      info.lines.forEach(function (line, i) {
+        var lm = sum(line.slots, "miles"), lg = sum(line.slots, "gallons");
+        var nm = i ? 0 : sum(info.susp, "miles"), ng = i ? 0 : sum(info.susp, "gallons");
+        if (!(lm || lg || nm || ng)) return;
+        var taxable = mpg > 0 ? units(lm / mpg) : 0;
+        var netGallons = taxable - lg;
+        var tax = toCents(netGallons * line.diesel);
+        var surcharge = toCents(taxable * line.surcharge); // on gallons burned in the state; buying there earns no credit
+        taxCents += tax;
+        surchargeCents += surcharge;
+        out.push({
+          key: line.key, code: code, name: info.name, label: line.label, suspended: line.suspended,
+          miles: lm, gallons: lg, nontaxableMiles: nm, nontaxableGallons: ng,
+          rate: line.diesel, surchargeRate: line.surcharge,
+          taxable: taxable, netGallons: netGallons, tax: tax / 100, surcharge: surcharge / 100,
+          total: (tax + surcharge) / 100
+        });
+      });
     });
 
     return {
-      ok: true, errors: errors, warnings: warnings, rows: out,
+      ok: true, errors: errors, warnings: warnings, lines: out,
       totalMiles: tm, totalGallons: tg, fleetMpg: mpg,
       taxTotal: taxCents / 100, surchargeTotal: surchargeCents / 100, netTotal: (taxCents + surchargeCents) / 100,
       jurisdictions: Object.keys(codes).length
@@ -190,7 +283,7 @@
       return waiting(parts.join(" "));
     }
 
-    var lines = res.rows.filter(function (l) { return l && (l.miles || l.gallons); });
+    var lines = res.lines.filter(function (l) { return l.miles || l.gallons; });
     if (!res.totalMiles && !res.totalGallons) return waiting("Your numbers show up here as you type.");
     if (!res.totalGallons) return waiting("Add your gallons to see your numbers.");
     if (!res.totalMiles) return waiting("Add your miles to see your numbers.");
@@ -226,8 +319,8 @@
     return { action: "error", message: msgs.length ? msgs.join(" ") : "That didn't go through. Check the address and try again." };
   }
 
-  return { computeIfta: computeIfta, parseAmount: parseAmount, summarize: summarize, kitResult: kitResult, usd: usd,
-    units: units };
+  return { computeIfta: computeIfta, returnLines: returnLines, dateLabel: dateLabel, parseAmount: parseAmount,
+    summarize: summarize, kitResult: kitResult, usd: usd, units: units };
 });
 
 /* Page wiring for /ifta-calculator. Does nothing under Node or on a page without the calculator. */
@@ -375,7 +468,7 @@
     detail.hidden = !s.detail;
     if (speak) announce([s.text, s.sub].concat(s.notes).filter(Boolean).join(" "));
     if (!s.detail) return;
-    var lines = res.rows.filter(function (l) { return l && (l.miles || l.gallons); });
+    var lines = res.lines.filter(function (l) { return l.miles || l.gallons; });
 
     setText("ifta-mpg", dec2.format(res.fleetMpg));
     setText("ifta-miles", whole.format(res.totalMiles));
