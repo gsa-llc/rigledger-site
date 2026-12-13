@@ -72,39 +72,124 @@
     return 0;
   }
 
-  /* rates:  the ifta-rates.json object (or its rows array): [{code, name, diesel, surcharge}]
-     rows:   [{code, miles, gallons}], one per line the driver typed; amounts are numbers or typed text, blank is 0
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  /* ISO [from, to] windows as the return and the error text name them: "Oct 1-3", "Oct 4-Dec 31", "Dec 31", joined
+     with ", ". Twin of date_label() in the Python model. */
+  function dateLabel(windows) {
+    function md(iso) { return MONTHS[+iso.slice(5, 7) - 1] + " " + (+iso.slice(8, 10)); }
+    return windows.map(function (w) {
+      var a = w[0], b = w[1];
+      return a === b ? md(a) : a.slice(0, 7) === b.slice(0, 7) ? md(a) + "-" + (+b.slice(8, 10)) : md(a) + "-" + md(b);
+    }).join(", ");
+  }
+
+  /* One entry per rates row, in rates order: {code, name, froms, to, susp, suspended, second, lines}. A code with no
+     periods has one flat line. A code with periods gets one line per distinct taxable (diesel, surcharge), in date
+     order: its first line is keyed by the code, later ones CODE@from of their first taxable period. Suspended periods
+     are never a line (their slots are `susp`, their window text goes on the first line). A code with no taxable
+     period still has one empty line, carrying its flat rate. A line's `slots` are the "CODE@from" keys whose whole
+     miles and gallons add up to it. Twin of _layout() in the Python model. */
+  function layoutOf(list) {
+    return list.map(function (r) {
+      var ps = r.periods, info = { code: r.code, name: r.name, froms: [], to: {}, susp: [], suspended: "", second: null };
+      if (!ps || !ps.length) {
+        info.lines = [{ key: r.code, code: r.code, name: r.name, label: "", suspended: "", diesel: r.diesel,
+          surcharge: r.surcharge, periods: [], slots: [r.code] }];
+        return info;
+      }
+      var groups = [], susp = [];
+      ps.forEach(function (p) {
+        info.froms.push(p.from);
+        info.to[p.from] = p.to;
+        if (p.taxable === false) { susp.push([p.from, p.to]); info.susp.push(r.code + "@" + p.from); return; }
+        var g = groups.filter(function (x) { return x.diesel === p.diesel && x.surcharge === p.surcharge; })[0];
+        if (!g) groups.push(g = { diesel: p.diesel, surcharge: p.surcharge, wins: [] });
+        g.wins.push([p.from, p.to]);
+      });
+      info.lines = groups.map(function (g, i) {
+        return { key: i ? r.code + "@" + g.wins[0][0] : r.code, code: r.code, name: r.name, label: dateLabel(g.wins),
+          suspended: "", diesel: g.diesel, surcharge: g.surcharge,
+          periods: g.wins.map(function (w) { return w[0]; }),
+          slots: g.wins.map(function (w) { return r.code + "@" + w[0]; }) };
+      });
+      if (!info.lines.length) {
+        info.lines.push({ key: r.code, code: r.code, name: r.name, label: "", suspended: "", diesel: ps[0].diesel,
+          surcharge: ps[0].surcharge, periods: [], slots: [] });
+      }
+      info.suspended = info.lines[0].suspended = dateLabel(susp);
+      info.second = ps.length > 1 ? ps[1].from : null;
+      return info;
+    });
+  }
+
+  /* The lines of the return, in rates order and then date order:
+     [{key, code, name, label, suspended, diesel, surcharge, periods: [from...]}]. `periods` are the from-dates of the
+     line's taxable periods; `suspended` is the code's suspended window text, on its first line only. Twin of
+     return_lines() in the Python model. */
+  function returnLines(rates) {
+    var out = [];
+    layoutOf(Array.isArray(rates) ? rates : rates.rows).forEach(function (info) {
+      info.lines.forEach(function (l) {
+        out.push({ key: l.key, code: l.code, name: l.name, label: l.label, suspended: l.suspended, diesel: l.diesel,
+          surcharge: l.surcharge, periods: l.periods.slice() });
+      });
+    });
+    return out;
+  }
+
+  function noPeriodMessage(info) {
+    return info.name + (info.suspended ? "'s fuel tax was suspended " + info.suspended + "."
+      : "'s rate changed " + dateLabel([[info.second, info.second]]) + ".") + " Enter its miles and gallons for each date range.";
+  }
+
+  /* rates:  the ifta-rates.json object (or its rows array): [{code, name, diesel, surcharge, periods?}]
+     rows:   [{code, period?, miles, gallons}], one per line the driver typed; amounts are numbers or typed text, blank
+             is 0. `period` is the `from` date of one of the code's rate periods: required, with a non-zero amount,
+             for a code that has periods (a blank one is ignored), refused for a code that has none.
      totals: optional {miles, gallons}; a blank field means "add up the rows" (an override covers non-IFTA miles,
              exempt miles and fuel bought without the tax)
-     Returns {ok, errors, warnings, rows, totalMiles, totalGallons, fleetMpg, taxTotal, surchargeTotal, netTotal,
-     jurisdictions}. Each row's tax and surcharge are whole cents and every total is the sum of its rows' cents, so the
-     shown lines always add up to the shown totals. Negative totals are credits. Rows with no jurisdiction and no amounts are skipped, and a
-     jurisdiction with no miles or gallons isn't counted. A state typed on two lines is added together before rounding,
-     as the return has one line for each: its first line carries the sum, the later ones are null, and a warning says so. */
+     Returns {ok, errors, warnings, lines, totalMiles, totalGallons, fleetMpg, taxTotal, surchargeTotal, netTotal,
+     jurisdictions}. `lines` are the return's lines that have miles, gallons or non-taxable amounts, in order of each
+     code's first row and then by date: {key, code, name, label, suspended, miles, gallons, nontaxableMiles,
+     nontaxableGallons, rate, surchargeRate, taxable, netGallons, tax, surcharge, total}. Miles and gallons are made
+     whole per (code, period) and a line is the sum of its whole periods. Miles and gallons of a suspended period
+     count in the fleet totals and MPG, and are reported on the code's first line as nontaxableMiles/Gallons; they
+     are never priced. Each line's tax and surcharge are whole cents and every total is the sum of its lines' cents,
+     so the shown lines always add up to the shown totals. Negative totals are credits. Rows with no jurisdiction and
+     no amounts are skipped, and a jurisdiction with no miles or gallons isn't counted. A state (and period) typed on
+     two lines is added together before rounding, as the return has one line for each, and a warning says so. */
   function computeIfta(rates, rows, totals) {
     var list = Array.isArray(rates) ? rates : rates.rows;
     var byCode = {};
-    list.forEach(function (r) { byCode[r.code] = r; });
+    layoutOf(list).forEach(function (info) { byCode[info.code] = info; });
     totals = totals || {};
 
-    var errors = [], warnings = [], clean = [], first = {}, twice = [];
+    var errors = [], warnings = [], slots = {}, slotOrder = [], codeOrder = [], twice = [];
     var typedMiles = 0, typedGallons = 0; // as typed, to check a typed total against
     rows.forEach(function (row, i) {
       var miles = checkAmount(row.miles, i, "miles", errors);
       var gallons = checkAmount(row.gallons, i, "gallons", errors);
+      var info = byCode[row.code], slot = null, from = blank(row.period) ? "" : String(row.period).trim();
       if (blank(row.code)) {
         if (miles || gallons) errors.push({ row: i, field: "code", message: "Pick a state or province." });
-        clean.push(null);
-      } else if (!byCode[row.code]) {
+      } else if (!info) {
         errors.push({ row: i, field: "code", message: "Unknown jurisdiction " + row.code + "." });
-        clean.push(null);
-      } else if (first[row.code]) { // the same state again: add it to its first line, rounded once below
-        first[row.code].miles += miles;
-        first[row.code].gallons += gallons;
-        if (twice.indexOf(row.code) < 0) twice.push(row.code);
-        clean.push(null);
-      } else {
-        clean.push(first[row.code] = { code: row.code, miles: miles, gallons: gallons });
+      } else if (from) {
+        if (info.froms.indexOf(from) < 0) {
+          errors.push({ row: i, field: "period", message: "Unknown date range " + from + " for " + info.name + "." });
+        } else slot = row.code + "@" + from;
+      } else if (info.froms.length) { // no date range for a code that has them: an error only if it holds an amount
+        if (miles || gallons) errors.push({ row: i, field: "period", message: noPeriodMessage(info) });
+      } else slot = row.code;
+      if (slot) {
+        if (!slots[slot]) {
+          slots[slot] = { code: row.code, miles: 0, gallons: 0 };
+          slotOrder.push(slot);
+          if (codeOrder.indexOf(row.code) < 0) codeOrder.push(row.code);
+        } else if (twice.indexOf(slot) < 0) twice.push(slot); // the same state again: added to its first line, rounded once below
+        slots[slot].miles += miles;
+        slots[slot].gallons += gallons;
       }
       typedMiles += miles;
       typedGallons += gallons;
@@ -115,9 +200,9 @@
     if (errors.length) return { ok: false, errors: errors, warnings: warnings };
 
     var sumMiles = 0, sumGallons = 0, codes = {};
-    clean.forEach(function (r) {
-      if (!r) return;
-      r.miles = units(r.miles); // whole miles and gallons
+    slotOrder.forEach(function (k) {
+      var r = slots[k];
+      r.miles = units(r.miles); // whole miles and gallons, per (code, period)
       r.gallons = units(r.gallons);
       sumMiles += r.miles;
       sumGallons += r.gallons;
@@ -127,8 +212,10 @@
     var tg = overrideGallons ? units(tgOver) : sumGallons;
     var mpg = tg > 0 ? units(tm / tg, 2) / 100 : 0; // rounded once to two decimals (TX 56-102 item E)
 
-    twice.forEach(function (code) {
-      warnings.push(byCode[code].name + " is on more than one line, so its miles and gallons are added together. " +
+    twice.forEach(function (k) {
+      var at = k.indexOf("@"), info = byCode[slots[k].code], from = k.slice(at + 1);
+      var where = at < 0 ? "" : " (" + dateLabel([[from, info.to[from]]]) + ")";
+      warnings.push(info.name + where + " is on more than one line, so its miles and gallons are added together. " +
         "The return has one line for each.");
     });
     // Typed figures against typed figures (read at 15 digits, so 0.1 + 0.2 equals a typed 0.3): rounding can't hide a
@@ -140,26 +227,32 @@
 
     // Whole taxable gallons (TX 56-102 column K); tax and surcharge round to the cent on each line; the totals add
     // the rounded lines, in whole cents.
-    var taxCents = 0, surchargeCents = 0;
-    var out = clean.map(function (r) {
-      if (!r) return null;
-      var rate = byCode[r.code];
-      var taxable = mpg > 0 ? units(r.miles / mpg) : 0;
-      var netGallons = taxable - r.gallons;
-      var tax = toCents(netGallons * rate.diesel);
-      var surcharge = toCents(taxable * rate.surcharge); // on gallons burned in the state; buying there earns no credit
-      taxCents += tax;
-      surchargeCents += surcharge;
-      return {
-        code: r.code, name: rate.name, miles: r.miles, gallons: r.gallons,
-        rate: rate.diesel, surchargeRate: rate.surcharge,
-        taxable: taxable, netGallons: netGallons, tax: tax / 100, surcharge: surcharge / 100,
-        total: (tax + surcharge) / 100
-      };
+    var taxCents = 0, surchargeCents = 0, out = [];
+    function sum(keys, field) { return keys.reduce(function (n, k) { return n + (slots[k] ? slots[k][field] : 0); }, 0); }
+    codeOrder.forEach(function (code) {
+      var info = byCode[code];
+      info.lines.forEach(function (line, i) {
+        var lm = sum(line.slots, "miles"), lg = sum(line.slots, "gallons");
+        var nm = i ? 0 : sum(info.susp, "miles"), ng = i ? 0 : sum(info.susp, "gallons");
+        if (!(lm || lg || nm || ng)) return;
+        var taxable = mpg > 0 ? units(lm / mpg) : 0;
+        var netGallons = taxable - lg;
+        var tax = toCents(netGallons * line.diesel);
+        var surcharge = toCents(taxable * line.surcharge); // on gallons burned in the state; buying there earns no credit
+        taxCents += tax;
+        surchargeCents += surcharge;
+        out.push({
+          key: line.key, code: code, name: info.name, label: line.label, suspended: line.suspended,
+          miles: lm, gallons: lg, nontaxableMiles: nm, nontaxableGallons: ng,
+          rate: line.diesel, surchargeRate: line.surcharge,
+          taxable: taxable, netGallons: netGallons, tax: tax / 100, surcharge: surcharge / 100,
+          total: (tax + surcharge) / 100
+        });
+      });
     });
 
     return {
-      ok: true, errors: errors, warnings: warnings, rows: out,
+      ok: true, errors: errors, warnings: warnings, lines: out,
       totalMiles: tm, totalGallons: tg, fleetMpg: mpg,
       taxTotal: taxCents / 100, surchargeTotal: surchargeCents / 100, netTotal: (taxCents + surchargeCents) / 100,
       jurisdictions: Object.keys(codes).length
@@ -168,7 +261,8 @@
 
   /* The headline for a computeIfta() result: {text, sub, notes, detail}. detail is false while there is nothing
      worth tabling (no input yet, miles without gallons or the reverse, no miles on any state line, or an error).
-     rows: the rows computeIfta got, so an error can name its line ("Line 2, Texas: ..."). */
+     rows: the rows computeIfta got, so an error can name its line ("Line 2, Texas: ..."). A row may carry `line`, the
+     page line it came from (one page line can be several rows, one for each date range); that is the number named. */
   function summarize(res, rates, rows) {
     var list = Array.isArray(rates) ? rates : rates.rows, byCode = {};
     list.forEach(function (r) { byCode[r.code] = r; });
@@ -177,26 +271,28 @@
     if (!res.ok) {
       var order = [], byLine = {};
       res.errors.forEach(function (e) {
-        var key = String(e.row);
+        var row = e.row === "totals" ? null : rows[e.row];
+        var at = row && row.line !== undefined ? row.line : e.row;
+        var key = String(at);
         if (!byLine[key]) {
-          var r = e.row === "totals" ? null : byCode[rows[e.row] && rows[e.row].code];
-          byLine[key] = [e.row === "totals" ? "Totals box:" : "Line " + (e.row + 1) + (r ? ", " + r.name : "") + ":"];
+          var r = byCode[row && row.code];
+          byLine[key] = [e.row === "totals" ? "Totals box:" : "Line " + (at + 1) + (r ? ", " + r.name : "") + ":"];
           order.push(key);
         }
-        byLine[key].push(e.message);
+        if (byLine[key].indexOf(e.message) < 0) byLine[key].push(e.message); // two date ranges can fail the same way
       });
       var parts = order.slice(0, 3).map(function (k) { return byLine[k].join(" "); });
       if (order.length > 3) parts.push("And " + (order.length - 3) + " more lines to fix.");
       return waiting(parts.join(" "));
     }
 
-    var lines = res.rows.filter(function (l) { return l && (l.miles || l.gallons); });
+    var lines = res.lines; // computeIfta leaves out a line with nothing on it; a non-taxable-only one stays
     if (!res.totalMiles && !res.totalGallons) return waiting("Your numbers show up here as you type.");
     if (!res.totalGallons) return waiting("Add your gallons to see your numbers.");
     if (!res.totalMiles) return waiting("Add your miles to see your numbers.");
     if (!lines.length) return waiting("Add your miles and gallons by state to see your numbers.");
     // A typed total can stand in for missing state miles; then every line would show as credit. Wait instead.
-    if (!lines.some(function (l) { return l.miles; })) return waiting("Add your miles by state to see your numbers.");
+    if (!lines.some(function (l) { return l.miles || l.nontaxableMiles; })) return waiting("Add your miles by state to see your numbers.");
 
     var n = res.jurisdictions;
     var province = lines.some(function (l) { return byCode[l.code].country === "CA"; });
@@ -226,8 +322,8 @@
     return { action: "error", message: msgs.length ? msgs.join(" ") : "That didn't go through. Check the address and try again." };
   }
 
-  return { computeIfta: computeIfta, parseAmount: parseAmount, summarize: summarize, kitResult: kitResult, usd: usd,
-    units: units };
+  return { computeIfta: computeIfta, returnLines: returnLines, dateLabel: dateLabel, parseAmount: parseAmount,
+    summarize: summarize, kitResult: kitResult, usd: usd, units: units };
 });
 
 /* Page wiring for /ifta-calculator. Does nothing under Node or on a page without the calculator. */
@@ -237,7 +333,7 @@
   var form = document.getElementById("ifta-form");
   if (!form) return;
 
-  var STORE = "rigledger-ifta-calc-v1";
+  var STORE = "rigledger-ifta-calc-v2", STORE_V1 = "rigledger-ifta-calc-v1";
   var EXAMPLE = [{ code: "TX", miles: "6000", gallons: "1200" }, { code: "OK", miles: "4000", gallons: "400" }];
   var linesEl = document.getElementById("ifta-lines");
   var totalMilesEl = document.getElementById("ifta-total-miles");
@@ -246,9 +342,10 @@
   var results = document.getElementById("ifta-results");
   var summary = document.getElementById("ifta-summary");
   var live = document.getElementById("ifta-live");
-  var rates = null, state = null, liveTimer = null;
+  var rates = null, state = null, liveTimer = null, byCode = {};
+  var fromStorage = typeof WeakSet === "function" ? new WeakSet() : { add: function () {}, has: function () { return false; } };
 
-  var usd = RigLedgerIfta.usd;
+  var usd = RigLedgerIfta.usd, dateLabel = RigLedgerIfta.dateLabel;
   var dec2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
   var longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -257,7 +354,46 @@
   function gal(x) { return whole.format(x); } // whole gallons, as the return shows them
   function utc(s) { var p = s.split("-"); return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); }
   function isoDate(s) { return longDate.format(utc(s)); }
-  function blankLine() { return { code: "", miles: "", gallons: "" }; }
+  /* A line is what the driver picked: {code, miles, gallons, periods}. `miles` and `gallons` are the plain pair of a
+     state with one rate. A state with date ranges has one pair for each, in `periods` ({from-date: {miles, gallons}}),
+     and its plain pair stays empty unless an old saved row (from before the split) put figures there. */
+  function blankLine() { return { code: "", miles: "", gallons: "", periods: {} }; }
+  function froms(code) { var r = byCode[code]; return r && r.periods ? r.periods.map(function (p) { return p.from; }) : []; }
+  function taken(l) { return l && (str(l.miles).trim() || str(l.gallons).trim()); }
+  /* A line out of storage (or out of the example), with only what is true of the state it names now. A `period` on a
+     row is the engine's own shape: it belongs in that range's pair if the state has the range today, and is dropped
+     if not (a state with one rate has no ranges; a later quarter's file has different ones), leaving the figures as
+     a plain pair. */
+  function lineOf(l) {
+    var line = { code: str(l && l.code), miles: str(l && l.miles), gallons: str(l && l.gallons), periods: {} }, own = froms(line.code);
+    var map = l && l.periods && typeof l.periods === "object" ? l.periods : {};
+    own.forEach(function (from) {
+      var p = map[from];
+      if (p && typeof p === "object") line.periods[from] = { miles: str(p.miles), gallons: str(p.gallons) };
+    });
+    if (l && own.indexOf(l.period) >= 0 && !line.periods[l.period]) {
+      line.periods[l.period] = { miles: line.miles, gallons: line.gallons };
+      line.miles = line.gallons = "";
+    }
+    // Figures typed under a range the file no longer has (a re-export changed the quarter's dates) are never dropped
+    // and never priced under a rate they were not typed for: they fall back to the plain pair, where a state that
+    // still has ranges shows them with the "Saved before the rate split" note and a Clear.
+    Object.keys(map).forEach(function (from) {
+      var p = map[from];
+      if (own.indexOf(from) < 0 && p && typeof p === "object") {
+        line.miles = addAmount(line.miles, str(p.miles));
+        line.gallons = addAmount(line.gallons, str(p.gallons));
+      }
+    });
+    return line;
+  }
+  // Two typed amounts as one (two removed ranges fold into one pair); an amount that isn't a number is kept as typed.
+  function addAmount(a, b) {
+    if (!b.trim()) return a;
+    if (!a.trim()) return b;
+    var x = RigLedgerIfta.parseAmount(a), y = RigLedgerIfta.parseAmount(b);
+    return x.error || y.error ? a : String(Math.round((x.value + y.value) * 1e6) / 1e6);
+  }
   function fresh() { return { lines: [blankLine(), blankLine(), blankLine()], totals: { miles: "", gallons: "" }, totalsOpen: false }; }
   function str(v) { return typeof v === "string" ? v : ""; }
   function el(tag, attrs, text) {
@@ -267,15 +403,22 @@
     return n;
   }
 
+  // The v2 state if there is one, else the v1 one read once as it was (no date ranges). Either way what was read is
+  // saved straight back as v2; figures under a date range the file no longer has move to the plain pair (see lineOf).
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE));
+      if (!s) s = JSON.parse(localStorage.getItem(STORE_V1));
       if (s && Array.isArray(s.lines) && s.lines.length) {
-        return {
-          lines: s.lines.map(function (l) { return { code: str(l && l.code), miles: str(l && l.miles), gallons: str(l && l.gallons) }; }),
+        var loaded = {
+          lines: s.lines.map(lineOf),
           totals: { miles: str(s.totals && s.totals.miles), gallons: str(s.totals && s.totals.gallons) },
           totalsOpen: !!s.totalsOpen
         };
+        loaded.lines.forEach(function (l) { fromStorage.add(l); });
+        state = loaded;
+        save();
+        return loaded;
       }
     } catch (e) { /* private window or blocked storage: start fresh */ }
     return fresh();
@@ -284,7 +427,9 @@
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* still works, just not remembered */ }
   }
   function hasData() {
-    return state.lines.some(function (l) { return l.code || l.miles.trim() || l.gallons.trim(); }) ||
+    return state.lines.some(function (l) {
+      return l.code || taken(l) || Object.keys(l.periods).some(function (k) { return taken(l.periods[k]); });
+    }) ||
       !!(state.totals.miles.trim() || state.totals.gallons.trim());
   }
 
@@ -299,28 +444,69 @@
     });
   }
 
+  function periodText(code, from, suspendedNote) {
+    var p = byCode[code].periods.filter(function (x) { return x.from === from; })[0];
+    // a suspended range's gallons box is headed "Tax-paid gallons bought" at desktop width (the per-box label is
+    // clipped there), so the range's own heading, which is visible at every width, says what to type in it
+    return dateLabel([[p.from, p.to]]) + (suspendedNote && p.taxable === false ? " (tax suspended: enter all gallons bought)" : "");
+  }
+  function count(v, unit) {
+    var p = RigLedgerIfta.parseAmount(v), n = p.error ? String(v).trim() : whole.format(p.value);
+    return n + " " + unit + (n === "1" ? "" : "s");
+  }
+  // `off`: a tax-suspended range. Its gallons are all the fuel bought there (no tax in the price, so no credit), and
+  // they still count toward fleet MPG, so the field must not read "tax-paid".
+  function amountField(id, line, field, source, from, off) {
+    var label = el("label", { "class": "ifta-field ifta-field-" + field });
+    label.appendChild(el("span", { "class": "lbl" }, field === "miles" ? (off ? "Miles (tax suspended)" : "Miles")
+      : (off ? "Gallons bought (tax-free)" : "Tax-paid gallons bought")));
+    var attrs = { id: id + "-" + field, "data-field": field, "aria-describedby": "ifta-line-" + line + "-err",
+      type: "text", inputmode: "decimal", autocomplete: "off" };
+    if (from) attrs["data-period"] = from;
+    var input = el("input", attrs);
+    input.value = source[field];
+    label.appendChild(input);
+    return label;
+  }
+
   function renderLines(focusIndex) {
     linesEl.textContent = "";
     state.lines.forEach(function (line, i) {
-      var n = i + 1, id = "ifta-line-" + n;
-      var row = el("div", { "class": "ifta-line", role: "group", "aria-labelledby": id + "-name", "data-index": i });
+      var n = i + 1, id = "ifta-line-" + n, own = froms(line.code);
+      var row = el("div", { "class": "ifta-line" + (own.length ? " ifta-split" : ""), role: "group", "aria-labelledby": id + "-name", "data-index": i });
       row.appendChild(el("span", { "class": "vh", id: id + "-name" }, "Line " + n));
-      [["code", "State or province", "select"], ["miles", "Miles", "input"], ["gallons", "Tax-paid gallons bought", "input"]]
-        .forEach(function (f) {
-          var label = el("label", { "class": "ifta-field ifta-field-" + f[0] });
-          label.appendChild(el("span", { "class": "lbl" }, f[1]));
-          var input = el(f[2], { id: id + "-" + f[0], "data-field": f[0], "aria-describedby": id + "-err" });
-          if (f[2] === "select") options(input);
-          else {
-            input.setAttribute("type", "text");
-            input.setAttribute("inputmode", "decimal");
-            input.setAttribute("autocomplete", "off");
-          }
-          input.value = line[f[0]];
-          label.appendChild(input);
-          row.appendChild(label);
+      var code = el("label", { "class": "ifta-field ifta-field-code" });
+      code.appendChild(el("span", { "class": "lbl" }, "State or province"));
+      var select = el("select", { id: id + "-code", "data-field": "code", "aria-describedby": id + "-err" });
+      options(select);
+      select.value = line.code;
+      code.appendChild(select);
+      row.appendChild(code);
+      if (own.length) {
+        var box = el("div", { "class": "ifta-periods" });
+        own.forEach(function (from, k) {
+          var pair = el("div", { "class": "ifta-period", role: "group", "aria-labelledby": id + "-p" + k + "-label" });
+          pair.appendChild(el("span", { "class": "ifta-period-label", id: id + "-p" + k + "-label" }, periodText(line.code, from, true)));
+          var source = line.periods[from] || { miles: "", gallons: "" };
+          var off = byCode[line.code].periods[k].taxable === false;
+          pair.appendChild(amountField(id + "-p" + k, n, "miles", source, from, off));
+          pair.appendChild(amountField(id + "-p" + k, n, "gallons", source, from, off));
+          box.appendChild(pair);
         });
+        row.appendChild(box);
+      } else {
+        row.appendChild(amountField(id, n, "miles", line));
+        row.appendChild(amountField(id, n, "gallons", line));
+      }
       row.appendChild(el("button", { type: "button", "class": "ifta-remove", "data-remove": i, "aria-label": "Remove line " + n }, "Remove"));
+      if (own.length && taken(line)) { // figures typed with no date range on a state that has them: shown, never priced
+        var note = el("div", { "class": "ifta-stale" });
+        var figures = count(line.miles, "mile") + ", " + count(line.gallons, "gallon");
+        note.appendChild(el("p", {}, fromStorage.has(line) ? "Saved before the rate split: " + figures + ". Re-enter them by date range."
+          : figures + " aren't on a date range. Re-enter them by date range."));
+        note.appendChild(el("button", { type: "button", "class": "btn-text", "data-clear-old": i, "aria-label": "Clear the old figures on line " + n }, "Clear"));
+        row.appendChild(note);
+      }
       row.appendChild(el("p", { "class": "ifta-err", id: id + "-err", hidden: "" }));
       linesEl.appendChild(row);
     });
@@ -330,22 +516,39 @@
     }
   }
 
-  function markErrors(errors) {
+  // The engine's rows for the page's lines: each line's plain pair (a blank one for a state with ranges is ignored,
+  // a filled one is the "no date range" error) and one row per date range the state has today. `line` is the page
+  // line's index, so an error names the line and not the row.
+  function engineRows() {
+    var rows = [];
+    state.lines.forEach(function (l, i) {
+      rows.push({ code: l.code, miles: l.miles, gallons: l.gallons, line: i });
+      froms(l.code).forEach(function (from) {
+        var p = l.periods[from];
+        if (p) rows.push({ code: l.code, period: from, miles: p.miles, gallons: p.gallons, line: i });
+      });
+    });
+    return rows;
+  }
+
+  function markErrors(errors, rows) {
     Array.prototype.forEach.call(form.querySelectorAll("[aria-invalid]"), function (n) { n.removeAttribute("aria-invalid"); });
     Array.prototype.forEach.call(form.querySelectorAll(".ifta-err"), function (p) { p.hidden = true; p.textContent = ""; });
     errors.forEach(function (e) {
-      var input, msg;
+      var input, msg, text = e.message;
       if (e.row === "totals") {
         input = e.field === "miles" ? totalMilesEl : totalGallonsEl;
         msg = document.getElementById("ifta-totals-err");
         totalsBox.open = true;
       } else {
-        input = document.getElementById("ifta-line-" + (e.row + 1) + "-" + e.field);
-        msg = document.getElementById("ifta-line-" + (e.row + 1) + "-err");
+        var r = rows[e.row], k = r.period ? froms(r.code).indexOf(r.period) : -1, id = "ifta-line-" + (r.line + 1);
+        input = document.getElementById(id + (k >= 0 ? "-p" + k : "") + "-" + e.field);
+        msg = document.getElementById(id + "-err");
+        if (k >= 0) text = periodText(r.code, r.period) + ": " + text;
       }
       if (input) input.setAttribute("aria-invalid", "true");
       if (msg) {
-        msg.textContent = (msg.textContent ? msg.textContent + " " : "") + e.message;
+        msg.textContent = (msg.textContent ? msg.textContent + " " : "") + text;
         msg.hidden = false;
       }
     });
@@ -364,6 +567,19 @@
     liveTimer = setTimeout(function () { live.textContent = text; }, 600);
   }
 
+  // The state's name, the line's date range under it, and (on a state's first line) the miles and gallons that weren't
+  // taxed because the tax was suspended.
+  function stateCell(l) {
+    var th = el("th", { role: "rowheader", "data-label": "State" }), box = el("span", { "class": "calc-state" }, l.name);
+    if (l.label) box.appendChild(el("span", { "class": "calc-sub" }, l.label));
+    var parts = [];
+    if (l.nontaxableMiles) parts.push(count(l.nontaxableMiles, "mile"));
+    if (l.nontaxableGallons) parts.push(count(l.nontaxableGallons, "gallon"));
+    if (parts.length) box.appendChild(el("span", { "class": "calc-sub" }, "Not taxed (suspended " + l.suspended + "): " + parts.join(", ")));
+    th.appendChild(box);
+    return th;
+  }
+
   function show(res, rows, speak) {
     var detail = document.getElementById("ifta-detail");
     var notes = document.getElementById("ifta-notes");
@@ -375,8 +591,6 @@
     detail.hidden = !s.detail;
     if (speak) announce([s.text, s.sub].concat(s.notes).filter(Boolean).join(" "));
     if (!s.detail) return;
-    var lines = res.rows.filter(function (l) { return l && (l.miles || l.gallons); });
-
     setText("ifta-mpg", dec2.format(res.fleetMpg));
     setText("ifta-miles", whole.format(res.totalMiles));
     setText("ifta-gallons", whole.format(res.totalGallons));
@@ -386,9 +600,9 @@
 
     var body = document.getElementById("ifta-rows");
     body.textContent = "";
-    lines.forEach(function (l) {
+    res.lines.forEach(function (l) {
       var tr = el("tr", { role: "row" });
-      tr.appendChild(cell("th", "State", l.name));
+      tr.appendChild(stateCell(l));
       tr.appendChild(cell("td", "Taxable gallons", gal(l.taxable)));
       tr.appendChild(cell("td", "Net gallons", gal(l.netGallons)));
       tr.appendChild(cell("td", "Fuel tax", usd(l.tax), l.tax <= -0.005 ? "credit" : ""));
@@ -402,17 +616,27 @@
   }
 
   function recalc(speak) {
-    var rows = state.lines.map(function (l) { return { code: l.code, miles: l.miles, gallons: l.gallons }; });
+    var rows = engineRows();
     var res = RigLedgerIfta.computeIfta(rates, rows, { miles: state.totals.miles, gallons: state.totals.gallons });
-    markErrors(res.errors);
+    markErrors(res.errors, rows);
     show(res, rows, speak);
   }
   function changed() { save(); recalc(true); }
 
   function onEdit(e) {
-    var t = e.target, row = t.closest(".ifta-line");
-    if (row && t.getAttribute("data-field")) state.lines[+row.getAttribute("data-index")][t.getAttribute("data-field")] = t.value;
-    else if (t === totalMilesEl) state.totals.miles = t.value;
+    var t = e.target, row = t.closest(".ifta-line"), field = t.getAttribute("data-field");
+    if (row && field === "code") {
+      var i = +row.getAttribute("data-index"), line = state.lines[i];
+      if (line.code === t.value) return;
+      // Figures belong to the state they were typed for: a pair is never carried to another one (two states can share
+      // a date, so a range's figures would land in the wrong box). The first pick keeps what was typed before it.
+      state.lines[i] = { code: t.value, miles: line.code ? "" : line.miles, gallons: line.code ? "" : line.gallons, periods: {} };
+      renderLines(i); // the boxes depend on the state
+    } else if (row && field) {
+      var own = state.lines[+row.getAttribute("data-index")], from = t.getAttribute("data-period");
+      if (from) (own.periods[from] = own.periods[from] || { miles: "", gallons: "" })[field] = t.value;
+      else own[field] = t.value;
+    } else if (t === totalMilesEl) state.totals.miles = t.value;
     else if (t === totalGallonsEl) state.totals.gallons = t.value;
     else return;
     changed();
@@ -423,7 +647,11 @@
   form.addEventListener("click", function (e) {
     var t = e.target.closest("button");
     if (!t) return;
-    if (t.hasAttribute("data-remove")) {
+    if (t.hasAttribute("data-clear-old")) { // only the old plain pair; the state and any ranges typed stay
+      var kept = state.lines[+t.getAttribute("data-clear-old")];
+      kept.miles = kept.gallons = "";
+      renderLines(+t.getAttribute("data-clear-old"));
+    } else if (t.hasAttribute("data-remove")) {
       var i = +t.getAttribute("data-remove");
       if (state.lines.length > 1) state.lines.splice(i, 1);
       else state.lines[0] = blankLine();
@@ -433,7 +661,7 @@
       renderLines(state.lines.length - 1);
     } else if (t.id === "ifta-example") {
       if (hasData() && !window.confirm("Replace your lines with the example?")) return;
-      state.lines = EXAMPLE.map(function (l) { return { code: l.code, miles: l.miles, gallons: l.gallons }; });
+      state.lines = EXAMPLE.map(lineOf);
       state.totals = { miles: "", gallons: "" };
       totalMilesEl.value = totalGallonsEl.value = "";
       renderLines(0);
@@ -469,6 +697,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (data) {
       rates = data;
+      rates.rows.forEach(function (r) { byCode[r.code] = r; });
       state = load();
       fillRates();
       totalMilesEl.value = state.totals.miles;

@@ -1,84 +1,104 @@
 {
- "quarter": "3Q2026",
- "quarter_label": "3rd Quarter 2026",
- "period_start": "2026-07-01",
- "period_end": "2026-09-30",
- "return_due": "2026-11-02",
+ "quarter": "4Q2026",
+ "quarter_label": "4th Quarter 2026",
+ "period_start": "2026-10-01",
+ "period_end": "2026-12-31",
+ "return_due": "2027-02-01",
  "source": "IFTA, Inc. Tax Rate Matrix",
  "source_url": "https://www.iftach.org/taxmatrix4/",
- "csv_url": "https://www.iftach.org/taxmatrix/charts/3Q2026.csv",
- "retrieved": "2026-09-04",
+ "csv_url": "https://www.iftach.org/taxmatrix/charts/4Q2026.csv",
+ "retrieved": "2026-12-11",
  "units": "USD per US gallon, Special Diesel column; surcharge from the matrix's SurChg rows",
- "generated_by": "rigledger marketing/site/export_ifta_rates.py from harness/models/trucking.py RATES_3Q2026",
+ "generated_by": "rigledger marketing/site/export_ifta_rates.py from harness/models/trucking.py RATES_4Q2026",
  "rows": [
   {
    "code": "AB",
    "name": "Alberta",
    "country": "CA",
-   "diesel": 0.3519,
+   "diesel": 0.0,
    "surcharge": 0.0
   },
   {
    "code": "BC",
    "name": "British Columbia",
    "country": "CA",
-   "diesel": 0.406,
+   "diesel": 0.4049,
    "surcharge": 0.0
   },
   {
    "code": "MB",
    "name": "Manitoba",
    "country": "CA",
-   "diesel": 0.3383,
+   "diesel": 0.3374,
    "surcharge": 0.0
   },
   {
    "code": "NB",
    "name": "New Brunswick",
    "country": "CA",
-   "diesel": 0.4182,
+   "diesel": 0.417,
    "surcharge": 0.0
   },
   {
    "code": "NL",
    "name": "Newfoundland",
    "country": "CA",
-   "diesel": 0.2572,
-   "surcharge": 0.0
+   "diesel": 0.2564,
+   "surcharge": 0.0,
+   "periods": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-30",
+     "diesel": 0.2564,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    },
+    {
+     "from": "2026-12-01",
+     "to": "2026-12-31",
+     "diesel": 0.0,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026, footnote #37",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    }
+   ]
   },
   {
    "code": "NS",
    "name": "Nova Scotia",
    "country": "CA",
-   "diesel": 0.4168,
+   "diesel": 0.4157,
    "surcharge": 0.0
   },
   {
    "code": "ON",
    "name": "Ontario",
    "country": "CA",
-   "diesel": 0.2436,
+   "diesel": 0.243,
    "surcharge": 0.0
   },
   {
    "code": "PE",
    "name": "Prince Edward Island",
    "country": "CA",
-   "diesel": 0.383,
+   "diesel": 0.0,
    "surcharge": 0.0
   },
   {
    "code": "QC",
    "name": "Quebec",
    "country": "CA",
-   "diesel": 0.5468,
+   "diesel": 0.5452,
    "surcharge": 0.0
   },
   {
    "code": "SK",
    "name": "Saskatchewan",
    "country": "CA",
-   "diesel": 0.406,
+   "diesel": 0.4049,
    "surcharge": 0.0
   },
   {
@@ -142,7 +162,27 @@
    "name": "Georgia",
    "country": "US",
    "diesel": 0.373,
-   "surcharge": 0.0
+   "surcharge": 0.0,
+   "periods": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-12-30",
+     "diesel": 0.373,
+     "surcharge": 0.0,
+     "taxable": false,
+     "source": "Georgia Executive Order 11.30.26.01 (state of emergency to Dec 30, 2026, 11:59 PM) and Georgia DOR 2026 motor fuel tax suspension FAQ",
+     "source_url": "https://dor.georgia.gov/2026-suspension-georgia-motor-fuel-taxes-faqs"
+    },
+    {
+     "from": "2026-12-31",
+     "to": "2026-12-31",
+     "diesel": 0.373,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    }
+   ]
   },
   {
    "code": "ID",
@@ -274,7 +314,7 @@
    "code": "NJ",
    "name": "New Jersey",
    "country": "US",
-   "diesel": 0.561,
+   "diesel": 0.551,
    "surcharge": 0.0
   },
   {
@@ -296,7 +336,36 @@
    "name": "North Carolina",
    "country": "US",
    "diesel": 0.41,
-   "surcharge": 0.0
+   "surcharge": 0.0,
+   "periods": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-10-09",
+     "diesel": 0.41,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026, footnote #24",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    },
+    {
+     "from": "2026-10-10",
+     "to": "2026-11-30",
+     "diesel": 0.41,
+     "surcharge": 0.0,
+     "taxable": false,
+     "source": "NCDOR Important Notice: Reporting Guidance for Motor Carriers During the Motor Fuel Tax Suspension (Nov 23, 2026)",
+     "source_url": "https://www.iftach.org/bulletins/NC%20-%20Motor%20Carrier%20tax%20suspension%20notice.pdf"
+    },
+    {
+     "from": "2026-12-01",
+     "to": "2026-12-31",
+     "diesel": 0.41,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026, footnote #24",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    }
+   ]
   },
   {
    "code": "ND",
@@ -310,7 +379,27 @@
    "name": "Ohio",
    "country": "US",
    "diesel": 0.47,
-   "surcharge": 0.0
+   "surcharge": 0.0,
+   "periods": [
+    {
+     "from": "2026-10-01",
+     "to": "2026-10-03",
+     "diesel": 0.47,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    },
+    {
+     "from": "2026-10-04",
+     "to": "2026-12-31",
+     "diesel": 0.0001,
+     "surcharge": 0.0,
+     "taxable": true,
+     "source": "IFTA, Inc. tax rate matrix 4Q2026, footnote #28",
+     "source_url": "https://www.iftach.org/taxmatrix4/"
+    }
+   ]
   },
   {
    "code": "OK",
