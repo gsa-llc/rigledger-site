@@ -375,7 +375,24 @@
       line.periods[l.period] = { miles: line.miles, gallons: line.gallons };
       line.miles = line.gallons = "";
     }
+    // Figures typed under a range the file no longer has (a re-export changed the quarter's dates) are never dropped
+    // and never priced under a rate they were not typed for: they fall back to the plain pair, where a state that
+    // still has ranges shows them with the "Saved before the rate split" note and a Clear.
+    Object.keys(map).forEach(function (from) {
+      var p = map[from];
+      if (own.indexOf(from) < 0 && p && typeof p === "object") {
+        line.miles = addAmount(line.miles, str(p.miles));
+        line.gallons = addAmount(line.gallons, str(p.gallons));
+      }
+    });
     return line;
+  }
+  // Two typed amounts as one (two removed ranges fold into one pair); an amount that isn't a number is kept as typed.
+  function addAmount(a, b) {
+    if (!b.trim()) return a;
+    if (!a.trim()) return b;
+    var x = RigLedgerIfta.parseAmount(a), y = RigLedgerIfta.parseAmount(b);
+    return x.error || y.error ? a : String(Math.round((x.value + y.value) * 1e6) / 1e6);
   }
   function fresh() { return { lines: [blankLine(), blankLine(), blankLine()], totals: { miles: "", gallons: "" }, totalsOpen: false }; }
   function str(v) { return typeof v === "string" ? v : ""; }
@@ -387,7 +404,7 @@
   }
 
   // The v2 state if there is one, else the v1 one read once as it was (no date ranges). Either way what was read is
-  // saved straight back as v2, so a date range the file no longer has is gone from storage too.
+  // saved straight back as v2; figures under a date range the file no longer has move to the plain pair (see lineOf).
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE));
@@ -429,7 +446,9 @@
 
   function periodText(code, from, suspendedNote) {
     var p = byCode[code].periods.filter(function (x) { return x.from === from; })[0];
-    return dateLabel([[p.from, p.to]]) + (suspendedNote && p.taxable === false ? " (tax suspended)" : "");
+    // a suspended range's gallons box is headed "Tax-paid gallons bought" at desktop width (the per-box label is
+    // clipped there), so the range's own heading, which is visible at every width, says what to type in it
+    return dateLabel([[p.from, p.to]]) + (suspendedNote && p.taxable === false ? " (tax suspended: enter all gallons bought)" : "");
   }
   function count(v, unit) {
     var p = RigLedgerIfta.parseAmount(v), n = p.error ? String(v).trim() : whole.format(p.value);

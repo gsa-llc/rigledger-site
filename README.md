@@ -155,8 +155,9 @@ cached an old engine never runs it against a new rates file. After any change to
 The page test (`script_tag_version_matches_engine`) fails while they differ.
 
 **Saved state.** The calculator remembers lines under `rigledger-ifta-calc-v2` (v1 is read once and converted, with no
-date ranges). A date range the current file no longer has is dropped when the page loads. Figures saved on a state that
-now has ranges are shown ("Saved before the rate split: ...") with a Clear button, and are never priced.
+date ranges). A date range the current file no longer has (a re-export moved or removed it) is never dropped silently:
+the figures typed under it move to the state's plain pair, and a state that still has ranges shows them ("Saved before
+the rate split: ...") with a Clear button and never prices them.
 
 `return_due` in the JSON is the last day of the month after the quarter, moved off a Saturday or Sunday (R960.100;
 weekends only, see the SHORTCUT note in the exporter).
