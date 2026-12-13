@@ -134,8 +134,14 @@ These are hard prerequisites, in this order, before the `TODO` swap:
 ```
 python ledger/ifta_rates.py diff 4Q2026          # in the rigledger repo: retype changed rows in both tables
 python marketing/site/export_ifta_rates.py       # writes ../rigledger-site/ifta-rates.json
-python harness/ifta_calc_parity.py               # JS vs Python ifta(): must be 100 %
+python harness/ifta_calc_parity.py --site ../rigledger-site   # JS vs Python ifta() on this repo's engine and rates: must be 100 %
+node --test harness/ifta_calc_page.test.js       # the page tests (the file form: the directory form fails on Node 25)
 ```
+
+The full steps (diff, notices, both tables, proofs, the app, the dated re-checks) are the "IFTA quarterly refresh" section of
+the rigledger README. Never push this repo to deploy a rates change without Ryan's OK: a push is the live calculator.
+After any change to a quarter's file, bump `RATES_RETRIEVED` in rigledger before re-exporting: the export refuses to change
+the live file on its own `retrieved` date, and installed apps take a file only when its `retrieved` is later.
 
 A state whose diesel rate changes, or whose tax is suspended, inside the quarter carries `periods` (dated rates running
 back to back across the quarter, `taxable:false` for a suspension). They come from the rigledger model's rates plus its
