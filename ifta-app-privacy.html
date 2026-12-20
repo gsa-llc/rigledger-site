@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>RigLedger IFTA app privacy policy</title>
-<meta name="description" content="The RigLedger IFTA app collects nothing. No account, no analytics, no ads. Your entries, photos and settings stay on your phone; the app's one download is the public IFTA rates file.">
+<meta name="description" content="RigLedger itself collects nothing and sends none of your information. No account, no analytics, no ads. Your entries, photos and settings stay on your phone; the app's one download is the public IFTA rates file, and trip maps load map pictures from Apple Maps or Google Maps.">
 <link rel="canonical" href="https://rigledger.gsa-company.com/ifta-app-privacy">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <!--
-  This policy backs the store answers (Apple App Privacy "Data Not Collected", Google Data safety "no data
-  collected"). If the app ever adds a network call, an SDK or a new permission, this page changes first.
+  This policy backs the store answers (Apple App Privacy "Data Not Collected"; from 1.2, Google Data safety lists
+  what Google's Maps SDK for Android collects, see rigledger-app store/privacy-answers.md). If the app ever adds a
+  network call, an SDK or a new permission, this page changes first.
 -->
 </head>
 <body>
@@ -33,19 +34,26 @@
 <main id="main" class="page">
   <div class="wrap">
     <h1>RigLedger IFTA app privacy policy</h1>
-    <p class="lede">The RigLedger IFTA app is made by GSA LLC (RigLedger). It collects nothing. We never receive your entries, your location, your photos or anything that identifies you. Here is exactly what the app does with your information.</p>
+    <p class="lede">The RigLedger IFTA app is made by GSA LLC (RigLedger). RigLedger itself collects nothing and sends none of your information: we never receive your entries, your location, your photos or anything that identifies you. Trip maps are the one thing outside our hands: they load map pictures from Apple Maps or Google Maps (see Driving mode route and trip maps, below). Here is exactly what the app does with your information.</p>
 
     <h2>No account</h2>
     <p>There is no sign-up and no sign-in. We don't know who uses the app.</p>
 
     <h2>What stays on your phone</h2>
-    <p>Everything you put in the app is stored only in the app's own storage on your phone: state lines, odometer readings, fuel entries, notes, receipt photos, the totals you type, your settings, and the driver details you enter for the PDF (name, IFTA account number, unit number and base state). None of it is sent to us or to anyone else.</p>
+    <p>Everything you put in the app is stored only in the app's own storage on your phone: state lines, odometer readings, fuel entries, notes, receipt photos, the totals you type, your settings, and the driver details you enter for the PDF (name, IFTA account number, unit number and base state). None of it is sent to us or to anyone else. (The trip map asks Apple or Google for map pictures; see Driving mode route and trip maps, below.)</p>
 
-    <h2>The one thing the app downloads</h2>
-    <p>At most once a day, when you open the app, it downloads the public IFTA rates file from rigledger.gsa-company.com<wbr>/ifta-rates.json. It is a plain download of the same file anyone can open in a browser. The request carries no account, no device ID, no location and none of your entries. Like any web server, the site's host may log the request itself, such as the network address it came from and the time. That is the app's only network request.</p>
+    <h2>What the app downloads</h2>
+    <p>At most once a day, when you open the app, it downloads the public IFTA rates file from rigledger.gsa-company.com<wbr>/ifta-rates.json. It is a plain download of the same file anyone can open in a browser. The request carries no account, no device ID, no location and none of your entries. Like any web server, the site's host may log the request itself, such as the network address it came from and the time. That is the only network request the app itself makes. The trip map's pictures are covered under Driving mode route and trip maps, below.</p>
 
     <h2>Location</h2>
-    <p>The app reads your phone's location only when you tap a log button (and once during first setup, to ask which state you're in), and only while the app is open. It never tracks you in the background. The reading is checked on the phone against state boundaries built into the app to name the state you're in, and it is kept with that entry on your phone so the app can suggest odometer numbers at state lines. It is never sent anywhere, and it leaves the phone only inside a backup file you choose to share. If you turn location off, the app asks you to pick the state instead.</p>
+    <p>The app reads your phone's location when you tap a log button (and once during first setup, to ask which state you're in), while the app is open. If you turn on Driving mode, it also reads your location while Driving mode is on, including when the screen is locked, to log each state line you cross. It stops when you turn Driving mode off, when you finish your day's odometer reading and choose Stop, or after 4 hours parked. Each reading is checked on the phone against state boundaries built into the app. The app keeps the state lines (state, time and place) with your entries on your phone so it can suggest odometer numbers. Driving mode also saves your route; see the next section. RigLedger never sends your location anywhere (trip maps ask Apple or Google for map pictures; see the next section), and it leaves the phone only inside a backup or PDF you choose to share. If you turn location off, the app asks you to pick the state instead.</p>
+
+    <h2>Driving mode route and trip maps</h2>
+    <ul>
+      <li>With Driving mode on, the app saves your route on your phone so you can see each trip on a map and check your miles per state. The route is included in the backup files you make.</li>
+      <li>RigLedger never sends your route or your location to GSA LLC or to anyone else.</li>
+      <li>Trip maps load map pictures from Apple Maps (iPhone) or Google Maps (Android), so Apple or Google can see which area of the map is on screen. On Android, Google's Maps SDK also collects the device data Google lists on its <a href="https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure" rel="noopener">Maps SDK data disclosure page</a>. Google's <a href="https://policies.google.com/privacy" rel="noopener">privacy policy</a> covers how Google uses it.</li>
+    </ul>
 
     <h2>Camera and receipt photos</h2>
     <p>The camera opens only when you log fuel, to photograph the receipt, and you can skip it. Photos are saved in the app's own storage, not shared anywhere. They leave the phone only if you share them yourself, in a PDF or a backup file you send through your phone's share sheet.</p>
@@ -60,18 +68,19 @@
     <p>The yearly unlock is a subscription sold through the Apple App Store or Google Play, which handle the payment under their own privacy policies. We never see your card details. The app asks the store whether your subscription is active, and remembers the answer on your phone.</p>
 
     <h2>No analytics, ads or tracking</h2>
-    <p>The app has no analytics, no advertising, no crash reporting and no tracking of any kind. The Android version's Google Play billing code comes with Google's own diagnostics logging; we switch that off, so it sends nothing.</p>
+    <p>RigLedger's own code has no analytics, no advertising, no crash reporting and no tracking of any kind. On Android, Google's Maps SDK collects what its disclosure page lists (see above). The Android version's Google Play billing code comes with Google's own diagnostics logging; we switch that off, so it sends nothing.</p>
 
     <h2>Deleting your data</h2>
     <p>You can delete any entry in the app. Deleting the app deletes everything it stored on your phone. Copies you made yourself, such as a backup file or a PDF you shared, stay wherever you put them, and so does anything in your phone's own system backups if you use them.</p>
 
     <h2>Children</h2>
-    <p>The app is a record-keeping tool for commercial truck drivers. It is not directed at children under 13, and it collects no information from anyone of any age.</p>
+    <p>The app is a record-keeping tool for commercial truck drivers. It is not directed at children under 13, and RigLedger itself collects no information from anyone of any age.</p>
 
     <h2>Contact</h2>
     <p>Questions about this policy: <a href="mailto:sales@gsa-company.com">sales@gsa-company.com</a>. Mail: GSA LLC, PO Box 13, Ames, IA 50010.</p>
 
-    <p class="small muted">Effective November 25, 2026. If this policy changes, the new version is posted here with a new date. This policy covers the RigLedger IFTA app; this website's own email signup forms are covered by the <a href="/privacy">site privacy notice</a>.</p>
+    <!-- SET TO THE 1.1 SUBMISSION DATE BEFORE PUSHING (release checklist) -->
+    <p class="small muted">Effective November 28, 2026. If this policy changes, the new version is posted here with a new date. This policy covers the RigLedger IFTA app; this website's own email signup forms are covered by the <a href="/privacy">site privacy notice</a>.</p>
   </div>
 </main>
 
