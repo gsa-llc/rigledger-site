@@ -17,7 +17,7 @@ Kit form embeds and `ifta-calc.js` on the IFTA calculator page.
 | `how-to-file-ifta.html` | `/how-to-file-ifta` | The return in six steps. |
 | `how-to-calculate-ifta.html` | `/how-to-calculate-ifta` | Worked four-state example; its numbers match what the calculator returns. |
 | `ifta-mileage-log.html` | `/ifta-mileage-log` | Printable trip log (print styles hide everything but the sheet) and `ifta-mileage-log.csv`. |
-| `ifta-app.html` | `/ifta-app` | What the app does. Store badges go in once each store has it live. |
+| `ifta-app.html` | `/ifta-app` | What the app does, the waitlist, three real screens. Store badges replace the waitlist (see "App launch day"). |
 | `support.html`, `ifta-app-privacy.html` | `/support`, `/ifta-app-privacy` | App support and the app's privacy policy (both named in the store listings). |
 | `bonus.html` | `/bonus` | Bonus pack claim page linked from the last page of every delivery PDF. **No store links, prices, or buy buttons on this page** (Etsy policy: buyers reach it from a purchased file, so it must not read as a way around Etsy fees). Marked `noindex`. |
 | `privacy.html` | `/privacy` | Plain privacy notice. |
@@ -157,7 +157,7 @@ hand-kept notices file, which `ifta_rates.py diff` checks against IFTA's XML cha
 in the JSON. The calculator shows one pair of boxes for each period of a state that has them, and the results table
 has one line for each distinct rate. A quarter with no periods looks and prices exactly as before.
 
-**Engine cache-buster.** `ifta-calculator.html` loads `/ifta-calc.js?v=<first 8 hex of its sha256>`, so a browser that
+**Engine cache-buster.** `ifta-calculator.html` and `ifta-app.html` (for the sign-up box) load `/ifta-calc.js?v=<first 8 hex of its sha256>`, so a browser that
 cached an old engine never runs it against a new rates file. After any change to `ifta-calc.js`, set `?v=` to
 `python -c "import hashlib;print(hashlib.sha256(open('ifta-calc.js','rb').read().replace(b'\r\n',b'\n')).hexdigest()[:8])"`.
 The page test (`script_tag_version_matches_engine`) fails while they differ.
@@ -182,6 +182,16 @@ split states), `how-to-calculate-ifta.html` (the example and its rates) and `ift
 each January the table, title and `.ics`).
 Search for `4th Quarter 2026`, `4Q 2026`, `Ohio` and `2026`. If the surcharge states change, rewrite that FAQ
 answer. The checklist PDF names the 3rd and 4th quarter 2026 due dates too: refresh it each January.
+
+## App launch day
+
+The waitlist is the IFTA reminder list: `/ifta-app` posts to the same Kit form (10117092) through the same handler in
+`ifta-calc.js`, so a sign-up gets the checklist, the reminders and the launch email. The day a store has the app live:
+
+1. Replace the `#waitlist` box on `/ifta-app` with that store's badge and link, and add a short line for the store still pending.
+2. `grep -rn -i "waitlist\|out soon" *.html` and reword every hit, plus `GUIDES` in rigledger `marketing/site/build_ifta_rates_page.py`.
+   The gsa-company.com repo says it once too (`rigledger.html`).
+3. Send the segment `IFTA calculator sign-ups` the download link. Both sign-up boxes promise it.
 
 ## Store links
 

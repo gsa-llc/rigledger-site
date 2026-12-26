@@ -911,6 +911,18 @@ button.btn {
 
 .offer ul { margin: 0 0 1.25rem; }
 
+/* /ifta-app: three phone screens side by side; on a phone they scroll sideways inside their own strip */
+
+.app-shots { display: flex; gap: 0.9rem; overflow-x: auto; padding-bottom: 0.5rem; }
+
+.app-shots img { flex: 0 0 auto; width: 62vw; border: 1px solid var(--rule); border-radius: 8px; }
+
+@media (min-width: 48em) {
+  .app-shots img { width: calc((100% - 1.8rem) / 3); }
+}
+
+#waitlist .signup { margin-block: 1.25rem; }
+
 /* ---------- IFTA guides (/ifta-rates, /ifta-due-dates, /how-to-*, /ifta-mileage-log) ---------- */
 
 .table-scroll { overflow-x: auto; }
