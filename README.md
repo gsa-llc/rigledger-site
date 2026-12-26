@@ -188,10 +188,13 @@ answer. The checklist PDF names the 3rd and 4th quarter 2026 due dates too: refr
 The waitlist is the IFTA reminder list: `/ifta-app` posts to the same Kit form (10117092) through the same handler in
 `ifta-calc.js`, so a sign-up gets the checklist, the reminders and the launch email. The day a store has the app live:
 
+0. Until then, keep the box's "in review with Apple and Google" line true: reword it if either store rejects the app.
 1. Replace the `#waitlist` box on `/ifta-app` with that store's badge and link, and add a short line for the store still pending.
 2. `grep -rn -i "waitlist\|out soon" *.html` and reword every hit, plus `GUIDES` in rigledger `marketing/site/build_ifta_rates_page.py`.
    The gsa-company.com repo says it once too (`rigledger.html`).
-3. Send the segment `IFTA calculator sign-ups` the download link. Both sign-up boxes promise it.
+3. Send the segment `IFTA calculator sign-ups` the download link. Both sign-up boxes promise it, and nothing
+   checks that it went out.
+4. The calculator page stays free of store links: its app links keep going to `/ifta-app`.
 
 ## Store links
 
