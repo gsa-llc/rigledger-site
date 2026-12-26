@@ -198,7 +198,9 @@ public by design):
 curl "https://api.indexnow.org/indexnow?url=https://rigledger.gsa-company.com/<page>&key=ebf2cb724a1a2298f084fed602a817b1"
 ```
 
-Google doesn't use IndexNow: it reads the sitemap through Search Console.
+Google doesn't use IndexNow: it reads the sitemap through Search Console. The property
+`https://rigledger.gsa-company.com/` is on the sales@ Google account, verified by `googledf4329a4e15be415.html` and the
+`google-site-verification` tag on the home page: keep both.
 
 ## Images
 
