@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>IFTA App for Owner-Operators: RigLedger IFTA</title>
-<meta name="description" content="An IFTA app for owner-operators, coming soon to iPhone and Android. Tap at the state line, log fuel and odometer, free. Yearly unlock for the full return.">
+<meta name="description" content="An IFTA app for owner-operators, out soon for iPhone and Android. Join the waitlist. Tap at the state line, log fuel and odometer, works offline.">
 <link rel="canonical" href="https://rigledger.gsa-company.com/ifta-app">
 <meta name="apple-itunes-app" content="app-id=6839322947">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IFTA App for Owner-Operators: RigLedger IFTA">
-<meta property="og:description" content="Coming soon to iPhone and Android. Tap at the state line, log fuel and odometer. Works offline, no account.">
+<meta property="og:description" content="Out soon for iPhone and Android: join the waitlist. Tap at the state line, log fuel and odometer. Works offline, no account.">
 <meta property="og:url" content="https://rigledger.gsa-company.com/ifta-app">
 <meta property="og:image" content="https://rigledger.gsa-company.com/img/ifta-share.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -41,7 +41,34 @@
   <div class="wrap">
     <h1>RigLedger IFTA: your fuel tax log, done in the cab.</h1>
     <p class="lede">An IFTA log for iPhone and Android, built for the driver on a phone, not a laptop and a big spreadsheet. Three big buttons while you drive. Your quarterly return when you park.</p>
-    <p><strong>Coming soon to the App Store and Google Play.</strong></p>
+    <!-- At launch: README "App launch day" says what replaces this box and every "waitlist" line on the site. -->
+    <section class="optin-box" id="waitlist" aria-labelledby="waitlist-heading">
+      <h2 id="waitlist-heading">Join the app waitlist</h2>
+      <p>The app is finished and in review with Apple and Google. Leave your email, confirm it, and we'll send you the download link as soon as it's out.</p>
+      <!-- Same Kit form (10117092), handler and element ids as /ifta-calculator: see the note there. -->
+      <noscript><p class="optin-note">The sign-up form needs JavaScript turned on.</p></noscript>
+      <div class="signup" id="ifta-reminder-form" hidden>
+        <form id="ifta-optin" class="optin" method="post" data-kit-form="10117092">
+          <label for="ifta-optin-email">Your email</label>
+          <div class="optin-row">
+            <input type="email" id="ifta-optin-email" name="email_address" autocomplete="email" required>
+            <button type="submit" class="btn btn-solid">Join the waitlist</button>
+          </div>
+        </form>
+        <p id="ifta-optin-note" class="optin-note" role="status" hidden></p>
+      </div>
+      <p>You'll also get our one-page quarter-end IFTA checklist when you confirm your email, a reminder about 10 days before each IFTA deadline, and the new rates each quarter.</p>
+      <p class="small muted">Free. One-click unsubscribe at the bottom of every email. We don't sell or share your address. <a href="/privacy">Privacy notice</a>.</p>
+      <p><strong>Filing before it's out?</strong> The <a href="/ifta-calculator">free IFTA calculator</a> works out your return today.</p>
+    </section>
+
+    <h2>What it looks like</h2>
+    <div class="app-shots" tabindex="0" role="region" aria-label="App screens">
+      <img src="/img/app-log.webp" width="660" height="1434" alt="The Log screen: Now in Iowa, with three big buttons for STATE LINE, FUEL and ODOMETER.">
+      <img src="/img/app-return.webp" width="660" height="1434" alt="The Return screen: what you owe, the due date, total miles, gallons and fleet MPG, then the tax for each state with the yearly unlock.">
+      <img src="/img/app-check.webp" width="660" height="1434" alt="The Return screen flagging a missed state line: Iowa to Indiana don't share a border.">
+    </div>
+    <p class="small muted">Real app screens with a sample quarter. Your total is free; the tax for each state comes with the yearly unlock.</p>
 
     <h2>Three big buttons</h2>
     <ul class="pack">
@@ -113,5 +140,6 @@
     </nav>
   </div>
 </footer>
+<script src="/ifta-calc.js?v=3444f3c7"></script>
 </body>
 </html>
