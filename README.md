@@ -10,8 +10,15 @@ Kit form embeds and `ifta-calc.js` on the IFTA calculator page.
 | File | URL | Purpose |
 |---|---|---|
 | `index.html` | `/` | What RigLedger is, the three products with store links, the free Cost Per Mile Lite signup, About. |
-| `ifta-calculator.html` | `/ifta-calculator` | Free, ungated IFTA calculator (miles and gallons by jurisdiction in, by date range where a rate changed mid-quarter; fleet MPG, per-state tax/credit, KY/VA surcharges, total out), the IFTA reminder opt-in, and an IFTA FAQ. **No store links, prices, or buy buttons** (same guard as `/free`, so it can be shared where store links are barred). Saves the visitor's lines in their own browser (localStorage). |
+| `ifta-calculator.html` | `/ifta-calculator` | Free, ungated IFTA calculator (miles and gallons by jurisdiction in, by date range where a rate changed mid-quarter; fleet MPG, per-state tax/credit, KY/VA surcharges, total out), the IFTA reminder opt-in, and an IFTA FAQ. **No store links, prices, or buy buttons** (same guard as `/free`, so it can be shared where store links are barred); it links to our own guide pages and `/ifta-app`, and carries no iPhone app banner. Saves the visitor's lines in their own browser (localStorage). |
 | `ifta-thanks.html` | `/ifta-thanks` | Where the IFTA reminder opt-in lands: confirm-your-email step (the confirmation email delivers the checklist), then one offer (listing b on Etsy, UTM-tagged, no price). Marked `noindex` and left out of the sitemap, like `/bonus`. |
+| `ifta-rates.html` | `/ifta-rates` | Diesel rate for every state and province, mid-quarter changes, last quarter's rate. **Generated**: never edit it by hand (see "IFTA rates"). |
+| `ifta-due-dates.html` | `/ifta-due-dates` | Due dates through January 2028 (weekends moved), late-filing cost, and the calendar file `ifta-due-dates-2027.ics`. |
+| `how-to-file-ifta.html` | `/how-to-file-ifta` | The return in six steps. |
+| `how-to-calculate-ifta.html` | `/how-to-calculate-ifta` | Worked four-state example; its numbers match what the calculator returns. |
+| `ifta-mileage-log.html` | `/ifta-mileage-log` | Printable trip log (print styles hide everything but the sheet) and `ifta-mileage-log.csv`. |
+| `ifta-app.html` | `/ifta-app` | What the app does. Store badges go in once each store has it live. |
+| `support.html`, `ifta-app-privacy.html` | `/support`, `/ifta-app-privacy` | App support and the app's privacy policy (both named in the store listings). |
 | `bonus.html` | `/bonus` | Bonus pack claim page linked from the last page of every delivery PDF. **No store links, prices, or buy buttons on this page** (Etsy policy: buyers reach it from a purchased file, so it must not read as a way around Etsy fees). Marked `noindex`. |
 | `privacy.html` | `/privacy` | Plain privacy notice. |
 | `404.html` | any missing path | GitHub Pages serves this automatically. |
@@ -134,6 +141,7 @@ These are hard prerequisites, in this order, before the `TODO` swap:
 ```
 python ledger/ifta_rates.py diff 4Q2026          # in the rigledger repo: retype changed rows in both tables
 python marketing/site/export_ifta_rates.py       # writes ../rigledger-site/ifta-rates.json
+python marketing/site/build_ifta_rates_page.py   # writes ../rigledger-site/ifta-rates.html from that JSON
 python harness/ifta_calc_parity.py --site ../rigledger-site   # JS vs Python ifta() on this repo's engine and rates: must be 100 %
 node --test harness/ifta_calc_page.test.js       # the page tests (the file form: the directory form fails on Node 25)
 ```
@@ -169,17 +177,30 @@ descriptions, the JSON-LD (WebApplication description, the surcharge, due-date a
 "Why does Ohio have two lines?", "When is IFTA due?" (worked dates) and "Which rates" FAQ answers, and the fallback text
 inside the `data-rates` spans. Drop or rewrite the Ohio FAQ and the date-range sentences when a quarter has no periods.
 Keep the visible FAQ and the JSON-LD answers word for word the same (the page test checks it).
+Other pages that name a quarter by hand: `index.html` (the "IFTA" section's due date), `how-to-file-ifta.html` (the deadline line, step 4's
+split states), `how-to-calculate-ifta.html` (the example and its rates) and `ifta-due-dates.html` (the next deadline, and
+each January the table, title and `.ics`).
 Search for `4th Quarter 2026`, `4Q 2026`, `Ohio` and `2026`. If the surcharge states change, rewrite that FAQ
 answer. The checklist PDF names the 3rd and 4th quarter 2026 due dates too: refresh it each January.
 
-## Gumroad URL
+## Store links
 
-The three "Buy on Gumroad" buttons in `index.html` point at the placeholder
-`https://rigledger.gumroad.com` and each carries `data-store="gumroad"`. Search and replace that
-URL once the store exists. Per-product slugs (from `rigledger/gumroad/products.md`) if you want
-deep links: `/l/owner-operator-workbook`, `/l/rv-maintenance-binder`, `/l/camping-rv-checklists`.
+Etsy: `https://rigledger.etsy.com`. Gumroad: `https://gsasales.gumroad.com` (slugs in
+`rigledger/gumroad/products.md`). The home page shows no prices, so a sale on either store can't make it wrong.
 
-The "Buy on Etsy" buttons point at `https://rigledger.etsy.com`.
+## Search engines
+
+`sitemap.xml` lists every page meant to be found; set `<lastmod>` when a page's content really changes. After a push that adds
+or changes pages, tell Bing and the other IndexNow engines (the key file `ebf2cb724a1a2298f084fed602a817b1.txt` proves the site is ours; it is
+public by design):
+
+```
+curl "https://api.indexnow.org/indexnow?url=https://rigledger.gsa-company.com/<page>&key=ebf2cb724a1a2298f084fed602a817b1"
+```
+
+Google doesn't use IndexNow: it reads the sitemap through Search Console. The property
+`https://rigledger.gsa-company.com/` is on the sales@ Google account, verified by `googledf4329a4e15be415.html` and the
+`google-site-verification` tag on the home page: keep both.
 
 ## Images
 
