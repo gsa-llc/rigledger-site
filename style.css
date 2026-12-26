@@ -967,7 +967,10 @@ button.btn {
 
 .log-sheet td { height: 1.9rem; min-width: 3.5rem; }
 
+.log-head td { width: 30%; }
+
 @media print {
+  :root { --paper: #fff; --surface: #fff; --ink: #000; --ink-2: #333; --rule: #000; --cell-out: #eee; }
   .no-print, .site-head, .site-foot, .skip, .guide-links { display: none !important; }
   body { background: #fff; color: #000; font-size: 10pt; }
   .page .wrap { max-width: none; padding: 0; }
