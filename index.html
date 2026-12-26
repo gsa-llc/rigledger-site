@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>RigLedger: spreadsheets for owner-operators and RV owners</title>
-<meta name="description" content="Cost per mile, IFTA by state, tongue weight, maintenance intervals, and trip budgets. Working spreadsheets for Google Sheets and Excel. No macros.">
+<title>RigLedger: IFTA calculator and trucking spreadsheets</title>
+<meta name="description" content="A free IFTA calculator, plus spreadsheets for owner-operators and RV owners: cost per mile, IFTA by state, tongue weight, maintenance and trip budgets.">
 <link rel="canonical" href="https://rigledger.gsa-company.com/">
 <meta name="p:domain_verify" content="d1fd3ffbdf07c7d5508a94c1024bf4f8"/>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,12 +16,37 @@
 <meta property="og:url" content="https://rigledger.gsa-company.com/">
 <meta property="og:image" content="https://rigledger.gsa-company.com/img/owner-operator-cost-per-mile.png">
 <!--
-  GUMROAD_URL placeholder: https://rigledger.gumroad.com
-  It appears on the three "Buy on Gumroad" buttons below (each carries data-store="gumroad").
-  Search and replace the URL once the Gumroad store exists. Per-product slugs from
-  rigledger/gumroad/products.md, if you want deep links instead of the store root:
-    /l/owner-operator-workbook   /l/rv-maintenance-binder   /l/camping-rv-checklists
+  Gumroad: https://gsasales.gumroad.com (only the workbook is sold there; the other products are on Etsy).
 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://rigledger.gsa-company.com/#website",
+      "name": "RigLedger",
+      "alternateName": "RigLedger by GSA LLC",
+      "url": "https://rigledger.gsa-company.com/",
+      "publisher": { "@id": "https://rigledger.gsa-company.com/#brand" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://rigledger.gsa-company.com/#brand",
+      "name": "RigLedger",
+      "url": "https://rigledger.gsa-company.com/",
+      "logo": "https://rigledger.gsa-company.com/favicon.svg",
+      "description": "RigLedger, made by GSA LLC in Ames, Iowa: a free IFTA calculator, an IFTA log app, and spreadsheets for owner-operators and RV owners.",
+      "email": "sales@gsa-company.com",
+      "parentOrganization": { "@type": "Organization", "name": "GSA LLC", "url": "https://gsa-company.com/" },
+      "sameAs": [
+        "https://rigledger.etsy.com",
+        "https://www.youtube.com/@RigLedgerSheets"
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,6 +58,8 @@
       RigLedger
     </a>
     <nav class="site-nav" aria-label="Site">
+      <a href="/ifta-calculator">IFTA calculator</a>
+      <a href="/ifta-app">IFTA app</a>
       <a href="#products">Products</a>
       <a href="#free">Free sheet</a>
     </nav>
@@ -81,6 +108,29 @@
     </div>
   </section>
 
+  <section id="ifta" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>IFTA, free</h2>
+        <p>The 4th quarter 2026 return is due Monday, February 1, 2027.</p>
+      </div>
+      <ul class="pack">
+        <li>
+          <h3><a href="/ifta-calculator">IFTA calculator</a></h3>
+          <p>Type miles and gallons by state. See your fleet MPG, the tax or credit for every state, and the total for your return.</p>
+        </li>
+        <li>
+          <h3><a href="/ifta-app">RigLedger IFTA app</a></h3>
+          <p>Log state lines, fuel and odometer readings from the cab, on iPhone and Android. See what it does.</p>
+        </li>
+        <li>
+          <h3>Guides and rates</h3>
+          <p><a href="/ifta-rates">Rates by state</a>, <a href="/ifta-due-dates">2027 due dates</a>, <a href="/how-to-file-ifta">how to file</a>, <a href="/how-to-calculate-ifta">how to calculate it</a>, and a <a href="/ifta-mileage-log">free mileage log sheet</a>.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <section id="products" class="section products">
     <div class="wrap">
       <div class="section-head">
@@ -103,7 +153,7 @@
           <p class="facts">For one-truck and small-fleet owner-operators, lease-purchase drivers, and hotshot haulers. Formulas run through 28 hand-checked scenarios.</p>
           <div class="buy">
             <a class="btn btn-solid" href="https://rigledger.etsy.com/listing/4570747804">Buy on Etsy</a>
-            <!-- GUMROAD BUTTON, hidden until the store exists (funnel-review P0-2): <a class="btn btn-line" data-store="gumroad" href="https://rigledger.gumroad.com">Buy on Gumroad</a> -->
+            <a class="btn btn-line" href="https://gsasales.gumroad.com/l/owner-operator-workbook">Buy on Gumroad</a>
           </div>
         </div>
       </article>
@@ -123,7 +173,6 @@
           <p class="facts">For travel trailers, fifth wheels, toy haulers, pop-ups, and motorhomes. Formulas run through 38 hand-checked scenarios.</p>
           <div class="buy">
             <a class="btn btn-solid" href="https://rigledger.etsy.com/listing/4570749550">Buy on Etsy</a>
-            <!-- GUMROAD BUTTON, hidden until the store exists (funnel-review P0-2): <a class="btn btn-line" data-store="gumroad" href="https://rigledger.gumroad.com">Buy on Gumroad</a> -->
           </div>
         </div>
       </article>
@@ -143,7 +192,6 @@
           <p class="facts">Tent campers can use it too: the packing list, camp setup, and trip planner are not RV-specific.</p>
           <div class="buy">
             <a class="btn btn-solid" href="https://rigledger.etsy.com/listing/4570734687">Buy on Etsy</a>
-            <!-- GUMROAD BUTTON, hidden until the store exists (funnel-review P0-2): <a class="btn btn-line" data-store="gumroad" href="https://rigledger.gumroad.com">Buy on Gumroad</a> -->
           </div>
         </div>
       </article>

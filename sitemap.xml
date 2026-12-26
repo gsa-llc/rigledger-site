@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rigledger.gsa-company.com/</loc></url>
-  <url><loc>https://rigledger.gsa-company.com/free</loc></url>
-  <url><loc>https://rigledger.gsa-company.com/ifta-calculator</loc></url>
+  <url><loc>https://rigledger.gsa-company.com/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/ifta-calculator</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/ifta-rates</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/ifta-due-dates</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/how-to-file-ifta</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/how-to-calculate-ifta</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/ifta-mileage-log</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/ifta-app</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/free</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/support</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rigledger.gsa-company.com/ifta-app-privacy</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://rigledger.gsa-company.com/privacy</loc></url>
-  <url><loc>https://rigledger.gsa-company.com/ifta-app</loc></url>
-  <url><loc>https://rigledger.gsa-company.com/ifta-app-privacy</loc></url>
-  <url><loc>https://rigledger.gsa-company.com/support</loc></url>
 </urlset>

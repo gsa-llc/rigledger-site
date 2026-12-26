@@ -910,3 +910,67 @@ button.btn {
 }
 
 .offer ul { margin: 0 0 1.25rem; }
+
+/* ---------- IFTA guides (/ifta-rates, /ifta-due-dates, /how-to-*, /ifta-mileage-log) ---------- */
+
+.table-scroll { overflow-x: auto; }
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table caption {
+  padding-bottom: 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.data-table thead th { background: var(--cell-out); }
+
+.data-table tbody th { font-weight: 600; }
+
+.data-table .total th,
+.data-table .total td { background: var(--cell-out); font-weight: 700; }
+
+.guide-links {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.guide-links ul { padding-left: 0; list-style: none; }
+
+.formula {
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--teal);
+  background: var(--surface);
+}
+
+@media (max-width: 40em) {
+  .site-head .wrap { flex-wrap: wrap; }
+  .site-nav { flex-wrap: wrap; gap: 0.35rem 1rem; }
+  .data-table { font-size: 0.875rem; }
+  .data-table th, .data-table td { padding: 0.4rem; }
+}
+
+.log-sheet td { height: 1.9rem; min-width: 3.5rem; }
+
+@media print {
+  .no-print, .site-head, .site-foot, .skip, .guide-links { display: none !important; }
+  body { background: #fff; color: #000; font-size: 10pt; }
+  .page .wrap { max-width: none; padding: 0; }
+  .data-table { background: #fff; font-size: 9pt; }
+  .data-table th, .data-table td { border-color: #000; }
+}
