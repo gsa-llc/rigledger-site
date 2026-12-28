@@ -178,7 +178,7 @@ descriptions, the JSON-LD (WebApplication description, the surcharge, due-date a
 inside the `data-rates` spans. Drop or rewrite the Ohio FAQ and the date-range sentences when a quarter has no periods.
 Keep the visible FAQ and the JSON-LD answers word for word the same (the page test checks it).
 Other pages that name a quarter by hand: `index.html` (the "IFTA" section's due date), `how-to-file-ifta.html` (the deadline line, step 4's
-split states), `how-to-calculate-ifta.html` (the example and its rates) and `ifta-due-dates.html` (the next deadline, and
+split states), `how-to-calculate-ifta.html` (the example and its rates; `img/ifta-share.png` shows the same example) and `ifta-due-dates.html` (the next deadline, and
 each January the table, title and `.ics`).
 Search for `4th Quarter 2026`, `4Q 2026`, `Ohio` and `2026`. If the surcharge states change, rewrite that FAQ
 answer. The checklist PDF names the 3rd and 4th quarter 2026 due dates too: refresh it each January.
