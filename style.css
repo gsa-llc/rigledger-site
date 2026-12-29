@@ -989,3 +989,11 @@ button.btn {
   .data-table { background: #fff; font-size: 9pt; }
   .data-table th, .data-table td { border-color: #000; }
 }
+
+/* Video on /how-to-calculate-ifta: our own picture until the visitor presses play */
+.video { margin: 1.5rem 0; max-width: 40rem; }
+.video-play { position: relative; display: block; }
+.video img, .video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; }
+.video-play svg { position: absolute; right: 4%; bottom: 6%; width: 17%; min-width: 56px; }
+.video-play:hover svg { opacity: 0.85; }
+.video figcaption { margin-top: 0.5rem; color: var(--ink-2); font-size: 0.95rem; }
