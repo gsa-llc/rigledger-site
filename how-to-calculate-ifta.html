@@ -15,6 +15,18 @@
 <meta property="og:description" content="The IFTA formula worked through on one truck and four states with 4th quarter 2026 rates, including the Kentucky surcharge, credits and rounding.">
 <meta property="og:url" content="https://rigledger.gsa-company.com/how-to-calculate-ifta">
 <meta property="og:image" content="https://rigledger.gsa-company.com/img/ifta-share.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Paid Tax at the Pump? Here's Why You Still Owe IFTA (90 Sec)",
+  "description": "One truck pays the tax on all 2,700 gallons at the pump and still owes $79.30 in IFTA. The video follows it from Laredo, Texas to Louisville, Kentucky and finds the money state by state.",
+  "thumbnailUrl": "https://rigledger.gsa-company.com/img/ifta-video.webp",
+  "uploadDate": "2026-12-28T13:50:00-06:00",
+  "duration": "PT1M35S",
+  "embedUrl": "https://www.youtube.com/embed/xFLyv_Lw3QY"
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,6 +54,14 @@
       math on one truck, four states and one quarter.</p>
 
     <p class="formula"><strong>Tax for a state = (miles there &divide; fleet MPG &minus; gallons bought there) &times; that state's rate</strong></p>
+
+    <figure class="video">
+      <a class="video-play" id="play" href="https://www.youtube.com/watch?v=xFLyv_Lw3QY" aria-label="Play video: Paid tax at the pump? Here's why you still owe IFTA. 1 minute 35 seconds.">
+        <img src="/img/ifta-video.webp" width="1280" height="720" alt="">
+        <svg viewBox="0 0 68 48" aria-hidden="true" focusable="false"><rect width="68" height="48" rx="12" fill="#1f5f6b"/><path d="M27 14v20l18-10z" fill="#fff"/></svg>
+      </a>
+      <figcaption>Watch this truck's quarter in 95 seconds, or read it step by step below.</figcaption>
+    </figure>
 
     <h2>The truck's quarter</h2>
     <div class="table-scroll">
@@ -142,5 +162,19 @@
     </nav>
   </div>
 </footer>
+<script>
+/* Nothing loads from YouTube until the visitor presses play. Without JavaScript the picture is a link to the video. */
+document.getElementById("play").addEventListener("click", function (e) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  var f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/xFLyv_Lw3QY?autoplay=1&rel=0";
+  f.title = "Paid tax at the pump? Here's why you still owe IFTA";
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  this.replaceWith(f);
+  f.focus();
+});
+</script>
 </body>
 </html>

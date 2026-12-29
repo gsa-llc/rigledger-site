@@ -3,7 +3,8 @@
 The RigLedger landing site, served by GitHub Pages at https://rigledger.gsa-company.com.
 
 Plain HTML and one CSS file. No build step, no framework, no analytics. The only JavaScript is the
-Kit form embeds and `ifta-calc.js` on the IFTA calculator page.
+Kit form embeds, `ifta-calc.js` on the IFTA calculator page, and the few lines on `/how-to-calculate-ifta` that load the
+YouTube player when a visitor presses play (`privacy.html` promises nothing loads before that).
 
 ## Pages
 
