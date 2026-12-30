@@ -193,6 +193,8 @@ The waitlist is the IFTA reminder list: `/ifta-app` posts to the same Kit form (
 1. Replace the `#waitlist` box on `/ifta-app` with that store's badge and link, and add a short line for the store still pending.
 2. `grep -rn -i "waitlist\|out soon" *.html` and reword every hit, plus `GUIDES` in rigledger `marketing/site/build_ifta_rates_page.py`.
    The gsa-company.com repo says it once too (`rigledger.html`).
+   Reword the app cards too (`grep -rn "app-card" *.html`, and `APP_CARD` in the same generator): "In review with Apple and
+   Google now." becomes "On the App Store and Google Play.", and the button becomes "Get the app", linking to `/ifta-app`.
 3. Send the segment `IFTA calculator sign-ups` the download link. Both sign-up boxes promise it, and nothing
    checks that it went out.
 4. The calculator page stays free of store links: its app links keep going to `/ifta-app`.

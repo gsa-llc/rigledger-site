@@ -997,3 +997,10 @@ button.btn {
 .video-play svg { position: absolute; right: 4%; bottom: 6%; width: 17%; min-width: 56px; }
 .video-play:hover svg { opacity: 0.85; }
 .video figcaption { margin-top: 0.5rem; color: var(--ink-2); font-size: 0.95rem; }
+
+/* The app card: under the calculator's answer, and on the rates, due-dates and mileage-log pages */
+.app-card { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1.1rem; align-items: center; margin: 1.5rem 0; padding: 1.1rem; border: 2px solid var(--teal); border-radius: 8px; background: var(--surface); }
+.app-card img { width: 100%; height: 11rem; object-fit: cover; object-position: top; border: 1px solid var(--rule); border-radius: 8px; }
+.app-card p { margin: 0 0 0.5rem; }
+.app-card-head { font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+.app-card .btn { margin-top: 0.25rem; }
